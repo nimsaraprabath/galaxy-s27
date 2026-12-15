@@ -125,24 +125,141 @@ const chapters = [
 ] as const;
 
 export function Launch() {
-  const [index,setIndex] = useState(0);
-  const [title,image,description,page] = chapters[index];
-  return <section className="shell" aria-label="Launch chapters"><div className="launch-stage" key={title}><Art name={image} alt="" eager/><div className="launch-copy"><h2>{title}</h2><p>{description}</p><Action to={page} primary>Explore chapter</Action></div></div><div className="options launch-options">{chapters.map(([name],itemIndex) => <button key={name} className="option" aria-pressed={index === itemIndex} onClick={() => setIndex(itemIndex)}>{name}</button>)}</div></section>;
+  const [index, setIndex] = useState(0);
+  const [title, image, description, page] = chapters[index];
+
+  return <section className="shell" aria-label="Launch chapters">
+    <p className="sr-only" role="status">Chapter {index + 1} of {chapters.length}. {title}</p>
+    <div className="launch-stage" key={title}>
+      <Art name={image} alt="" eager/>
+      <div className="launch-copy">
+        <h2>{title}</h2>
+        <p>{description}</p>
+        <Action to={page} primary>Explore chapter</Action>
+      </div>
+    </div>
+    <div className="launch-controls">
+      <span>Chapter {index + 1} of {chapters.length}</span>
+      <div className="action-row">
+        <button className="button secondary" disabled={index === 0} onClick={() => setIndex(index - 1)}>Previous</button>
+        <button className="button secondary" disabled={index === chapters.length - 1} onClick={() => setIndex(index + 1)}>Next chapter</button>
+      </div>
+    </div>
+    <ol className="launch-options" aria-label="Jump to a chapter">
+      {chapters.map(([name, thumbnail], itemIndex) => (
+        <li key={name}>
+          <button aria-pressed={index === itemIndex} onClick={() => setIndex(itemIndex)}>
+            <Art name={thumbnail} alt=""/>
+            <span>{name}</span>
+          </button>
+        </li>
+      ))}
+    </ol>
+  </section>;
 }
 
-type Screen = 'Home' | 'Quick Panel' | 'Now Brief';
+const phoneScreens = ['Home', 'Quick Panel', 'Now Brief', 'Settings'] as const;
+const wallpapers = [
+  {name:'Violet', colors:'#4e2d79, #1b122b'},
+  {name:'Dusk Blue', colors:'#244b7b, #0c1a30'},
+  {name:'Graphite', colors:'#4d5463, #131722'},
+] as const;
+type Screen = typeof phoneScreens[number];
 
 export function PhoneLab() {
-  const [screen,setScreen] = useState<Screen>('Home');
-  const [focus,setFocus] = useState(false);
-  const [wifi,setWifi] = useState(true);
-  const [brightness,setBrightness] = useState(75);
-  return <section className="shell lab-grid" aria-label="One UI concept simulator"><div className="lab-controls"><h2>Explore the interface</h2><p>Use the screen buttons or switch views here. Your choices stay inside this demo.</p><div className="options">{(['Home','Quick Panel','Now Brief'] as const).map(view => <button className="option" key={view} aria-pressed={screen === view} onClick={() => setScreen(view)}>{view}</button>)}</div><dl className="lab-state"><div><dt>Focus</dt><dd>{focus ? 'On' : 'Off'}</dd></div><div><dt>Wi-Fi</dt><dd>{wifi ? 'Connected' : 'Off'}</dd></div><div><dt>Brightness</dt><dd>{brightness}%</dd></div></dl></div>
-    <div className="phone-stage"><div className="sim-phone"><div className="sim-dimmer" style={{opacity:(100-brightness)*0.006}}/><div className="sim-status"><span>9:41</span><span>{focus && <Icon name="moon" size={14}/>} {wifi && <Icon name="wifi" size={14}/>} <Icon name="battery" size={16}/></span></div><div className="sim-body">
-      {screen === 'Home' && <><div className="sim-date">Tuesday, Dec 15</div><h3>Good morning</h3><button className="sim-card" onClick={() => setScreen('Now Brief')}><Icon name="sparkle"/><span><b>Now Brief</b><small>See what’s next today</small></span></button><div className="sim-apps"><button aria-label="Open Quick Panel" onClick={() => setScreen('Quick Panel')}><Icon name="sliders"/></button><button aria-label="Open Now Brief" onClick={() => setScreen('Now Brief')}><Icon name="calendar"/></button></div></>}
-      {screen === 'Quick Panel' && <><h3>Quick Panel</h3><div className="sim-toggles"><button aria-pressed={wifi} onClick={() => setWifi(!wifi)}><Icon name="wifi"/>Wi‑Fi</button><button aria-pressed={focus} onClick={() => setFocus(!focus)}><Icon name="moon"/>Focus</button></div><label className="sim-slider"><Icon name="sun" size={17}/> Brightness<input type="range" min="20" max="100" value={brightness} onChange={event => setBrightness(Number(event.target.value))}/></label></>}
-      {screen === 'Now Brief' && <><h3>Now Brief</h3><div className="sim-card"><Icon name="sun"/><span><b>24° and clear</b><small>Good weather for a walk</small></span></div><div className="sim-card"><Icon name="calendar"/><span><b>Design review</b><small>Today at 10:00</small></span></div></>}
-    </div><button className="sim-home" aria-label="Return to phone home" onClick={() => setScreen('Home')}/></div></div>
+  const [screen, setScreen] = useState<Screen>('Home');
+  const [focus, setFocus] = useState(false);
+  const [wifi, setWifi] = useState(true);
+  const [brightness, setBrightness] = useState(75);
+  const [wallpaper, setWallpaper] = useState<typeof wallpapers[number]>(wallpapers[0]);
+  const [evening, setEvening] = useState(false);
+  const brief = evening
+    ? {weather:'19° and clear', outlook:'Clear skies through the evening', event:'Focus begins at 10:00', time:'Tonight'}
+    : {weather:'24° and clear', outlook:'Good weather for a walk', event:'Design review', time:'Today at 10:00'};
+
+  function resetPreview() {
+    setScreen('Home');
+    setFocus(false);
+    setWifi(true);
+    setBrightness(75);
+    setWallpaper(wallpapers[0]);
+    setEvening(false);
+  }
+
+  return <section className="shell lab-grid" aria-label="One UI concept simulator">
+    <div className="lab-controls">
+      <h2>Explore the interface</h2>
+      <p>Change the wallpaper, check a sample Now Brief or adjust the phone from Quick Panel.</p>
+      <div className="options" role="group" aria-label="Simulator screens">
+        {phoneScreens.map(view => <button className="option" key={view} aria-pressed={screen === view} onClick={() => setScreen(view)}>{view}</button>)}
+      </div>
+      <dl className="lab-state">
+        <div><dt>Focus</dt><dd>{focus ? 'On' : 'Off'}</dd></div>
+        <div><dt>Wi-Fi</dt><dd>{wifi ? 'Connected' : 'Off'}</dd></div>
+        <div><dt>Brightness</dt><dd>{brightness}%</dd></div>
+        <div><dt>Wallpaper</dt><dd>{wallpaper.name}</dd></div>
+      </dl>
+      <button className="text-button lab-reset" onClick={resetPreview}>Reset simulator</button>
+    </div>
+    <div className="phone-stage">
+      <div className="sim-phone" style={{'--wallpaper':wallpaper.colors} as CSSProperties}>
+        <div className="sim-dimmer" style={{opacity:(100 - brightness) * 0.006}}/>
+        <div className="sim-status">
+          <span>{evening ? '8:15' : '9:41'}</span>
+          <span>{focus && <Icon name="moon" size={14}/>} {wifi && <Icon name="wifi" size={14}/>} <Icon name="battery" size={16}/></span>
+        </div>
+        <div className="sim-body">
+          {screen === 'Home' && <>
+            <div className="sim-date">Tuesday, Dec 15</div>
+            <h3>{evening ? 'Good evening' : 'Good morning'}</h3>
+            <button className="sim-card" onClick={() => setScreen('Now Brief')}>
+              <Icon name="sparkle"/><span><b>Now Brief</b><small>{brief.weather} · {brief.event}</small></span>
+            </button>
+            <div className="sim-apps">
+              <button aria-label="Open Quick Panel" onClick={() => setScreen('Quick Panel')}><Icon name="sliders"/></button>
+              <button aria-label="Open Now Brief" onClick={() => setScreen('Now Brief')}><Icon name="calendar"/></button>
+              <button aria-label="Open Settings" onClick={() => setScreen('Settings')}><Icon name="settings"/></button>
+            </div>
+          </>}
+          {screen === 'Quick Panel' && <>
+            <h3>Quick Panel</h3>
+            <div className="sim-toggles">
+              <button aria-pressed={wifi} onClick={() => setWifi(!wifi)}><Icon name="wifi"/>Wi-Fi</button>
+              <button aria-pressed={focus} onClick={() => setFocus(!focus)}><Icon name="moon"/>Focus</button>
+            </div>
+            <label className="sim-slider"><Icon name="sun" size={17}/> Brightness
+              <input type="range" min="20" max="100" value={brightness} onChange={event => setBrightness(Number(event.target.value))}/>
+            </label>
+          </>}
+          {screen === 'Now Brief' && <>
+            <h3>Now Brief</h3>
+            <div className="sim-choices" role="group" aria-label="Sample time of day">
+              <button aria-pressed={!evening} onClick={() => setEvening(false)}>Morning</button>
+              <button aria-pressed={evening} onClick={() => setEvening(true)}>Evening</button>
+            </div>
+            <div aria-live="polite">
+              <div className="sim-card"><Icon name="sun"/><span><b>{brief.weather}</b><small>{brief.outlook}</small></span></div>
+              <div className="sim-card"><Icon name="calendar"/><span><b>{brief.event}</b><small>{brief.time}</small></span></div>
+            </div>
+          </>}
+          {screen === 'Settings' && <>
+            <h3>Settings</h3>
+            <fieldset className="sim-wallpapers">
+              <legend>Wallpaper</legend>
+              <div className="sim-choices">
+                {wallpapers.map(option => (
+                  <button key={option.name} aria-pressed={wallpaper === option} onClick={() => setWallpaper(option)}>
+                    <span className="sim-wallpaper-chip" style={{background:`linear-gradient(${option.colors})`}}/>
+                    {option.name}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          </>}
+        </div>
+        <button className="sim-home" aria-label="Return to phone home" onClick={() => setScreen('Home')}/>
+      </div>
+    </div>
   </section>;
 }
 

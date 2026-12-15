@@ -1,10 +1,13 @@
 import Link from 'next/link';
 import { Action, Art, Icon } from '../components/ui';
 import { ModelCards } from '../components/pages';
+import { models } from '../catalog';
 
 const highlights = [
   ['camera','200 MP','Ultra main camera'],['sparkle','Galaxy AI','Context-aware tools'],['phone','One UI 9.6','Interactive software concept'],['chip','Galaxy X1 Pro','Ultra performance platform'],
 ] as const;
+
+const edge = models[2];
 
 export default function Home() {
   return <>
@@ -21,6 +24,25 @@ export default function Home() {
     </section>
     <section className="metrics" aria-label="Series highlights"><div className="shell metrics-grid">{highlights.map(([icon,value,label]) => <div className="metric" key={value}><Icon name={icon} size={24}/><div><strong>{value}</strong><small>{label}</small></div></div>)}</div></section>
     <section className="shell home-section" aria-labelledby="lineup-title"><div className="section-heading"><div><p className="eyebrow">THE LINEUP</p><h2 id="lineup-title">Find your Galaxy.</h2></div><Action to="compare">Compare models</Action></div><ModelCards/></section>
+    <section className="shell home-section" aria-labelledby="edge-title">
+      <div className="edge-spotlight">
+        <div className="edge-spotlight-copy">
+          <p className="eyebrow">NEW MODEL CONCEPT · DUSK BLUE</p>
+          <h2 id="edge-title">{edge.name}</h2>
+          <p>The thinnest phone in the concept lineup pairs a full-size display with a 200 MP main camera.</p>
+          <dl className="edge-spotlight-specs">
+            <div><dt>Thickness</dt><dd>{edge.depth}</dd></div>
+            <div><dt>Weight</dt><dd>{edge.weight}</dd></div>
+            <div><dt>Display</dt><dd>{edge.display}</dd></div>
+          </dl>
+          <div className="action-row">
+            <Action to={edge.slug} primary>Explore Galaxy S27 Edge</Action>
+            <Action to={`/studio/?model=${edge.slug}`}>Choose a finish</Action>
+          </div>
+        </div>
+        <Art name={edge.slug} alt="Galaxy S27 Edge concept in Dusk Blue"/>
+      </div>
+    </section>
     <section className="shell home-section feature-section" aria-labelledby="experience-title"><div className="section-heading"><div><p className="eyebrow">THE GALAXY EXPERIENCE</p><h2 id="experience-title">Inside the S27.</h2></div></div><div className="feature-grid">
       <Link className="feature-card" href="/camera/"><Art name="camera" alt="Violet titanium camera rings in close detail"/><div><span>CAMERA</span><h3>Follow the light.</h3></div></Link>
       <Link className="feature-card" href="/galaxy-ai/"><Art name="ai" alt="Luminous violet glass ribbons"/><div><span>GALAXY AI</span><h3>Help, right when you need it.</h3></div></Link>
