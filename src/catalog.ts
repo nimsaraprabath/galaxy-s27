@@ -16,12 +16,37 @@ export const vision = {
   price:1399,
 };
 
+export const heritage = {
+  slug:'galaxy-heritage',
+  name:'Galaxy Heritage',
+  line:'A book-fold phone with a third display.',
+  finish:'Jade Titanium',
+  tone:'#8daca0',
+  display:'8.1″ inner OLED',
+  camera:'50 MP main',
+  zoom:'3× optical',
+  battery:'5,200 mAh',
+  weight:'237 g',
+  depth:'12.1 mm folded',
+  storage:['512 GB','1 TB'],
+  pen:'—',
+  chip:'Galaxy X1 Pro',
+  price:1799,
+};
+
+export const heritageDisplays = [
+  {name:'Cover', size:'6.2″', image:heritage.slug, alt:'Closed Galaxy Heritage with its jade cover display facing forward', copy:'Check a message or start a note with one hand. Unfold to keep working on the larger canvas.'},
+  {name:'Canvas', size:'8.1″', image:'heritage-canvas', alt:'Unfolded Galaxy Heritage with a continuous inner display across the hinge', copy:'Open a second app alongside the first. App Pair keeps your note visible as you reference another pane.'},
+  {name:'Glance', size:'2.4″', image:'heritage-rear', alt:'Close-up of the small rear Glance display beneath the camera lenses', copy:'Put the phone face down and see media controls or the next event on a small, separate rear screen.'},
+] as const;
+
 export const models = [
   {slug:'galaxy-s27', name:'Galaxy S27', line:'Flagship power, pocket size.', finish:'Graphite', tone:'#626778', display:'6.3″ FHD+', camera:'50 MP main', zoom:'3× optical', battery:'4,300 mAh', weight:'168 g', depth:'7.1 mm', storage:['256 GB','512 GB'], pen:'—', chip:'Galaxy X1', price:849},
   {slug:'galaxy-s27-plus', name:'Galaxy S27+', line:'More space for everything.', finish:'Glacier Silver', tone:'#a5adba', display:'6.7″ QHD+', camera:'50 MP main', zoom:'3× optical', battery:'5,000 mAh', weight:'192 g', depth:'7.4 mm', storage:['256 GB','512 GB'], pen:'—', chip:'Galaxy X1', price:999},
   {slug:'galaxy-s27-edge', name:'Galaxy S27 Edge', line:'A flagship drawn thinner.', finish:'Dusk Blue', tone:'#8d9fbc', display:'6.7″ QHD+', camera:'200 MP main', zoom:'2× sensor crop', battery:'4,400 mAh', weight:'162 g', depth:'5.8 mm', storage:['256 GB','512 GB'], pen:'—', chip:'Galaxy X1', price:1099},
   {slug:'galaxy-s27-ultra', name:'Galaxy S27 Ultra', line:'The full Galaxy experience.', finish:'Titanium Violet', tone:'#a58bd9', display:'6.9″ QHD+', camera:'200 MP main', zoom:'5× optical', battery:'5,500 mAh', weight:'216 g', depth:'8.0 mm', storage:['256 GB','512 GB','1 TB'], pen:'Built-in', chip:'Galaxy X1 Pro', price:1299},
   vision,
+  heritage,
 ];
 
 export const finishes = [
@@ -30,10 +55,11 @@ export const finishes = [
   {name:'Glacier Silver', color:'#c2c8d4', hue:'#697487', background:'#171b24'},
   {name:'Dusk Blue', color:'#829bc5', hue:'#364d77', background:'#10182b'},
   {name:'Titanium Bronze', color:'#bb885f', hue:'#744d3a', background:'#1e130f'},
+  {name:heritage.finish, color:'#8daca0', hue:'#3e5950', background:'#131c18'},
 ];
 
 export const sections: [string, string[]][] = [
-  ['Overview',['home','series','galaxy-s27','galaxy-s27-plus','galaxy-s27-edge','galaxy-s27-ultra',vision.slug,'compare']],
+  ['Overview',['home','series','galaxy-s27','galaxy-s27-plus','galaxy-s27-edge','galaxy-s27-ultra',vision.slug,heritage.slug,'compare']],
   ['Hardware',['design','finishes','display','performance','battery']],
   ['Camera',['camera','nightography','space-zoom','video','gallery']],
   ['Galaxy AI',['galaxy-ai','now-brief','writing-assist','live-translate','photo-assist']],

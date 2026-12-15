@@ -7,7 +7,7 @@ import { pageName, path, sections } from '../catalog';
 import { Action, Icon, Mark } from './ui';
 import { Appearance } from './appearance';
 
-const links = [['series','Devices'],['camera','Camera'],['galaxy-ai','Galaxy AI'],['one-ui','One UI'],['compare','Compare']];
+const links = [['series','Devices'],['galaxy-heritage','Heritage'],['camera','Camera'],['galaxy-ai','Galaxy AI'],['one-ui','One UI'],['compare','Compare']];
 
 export function Navigation() {
   const current = usePathname();

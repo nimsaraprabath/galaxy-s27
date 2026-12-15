@@ -1,10 +1,11 @@
 import Link from 'next/link';
-import { finishes, models, pageName, path, sections, stories, vision } from '../catalog';
+import { finishes, heritage, models, pageName, path, sections, stories, vision } from '../catalog';
 import { Action, Art, Icon, Intro, Related } from './ui';
 import { AIDemo, Compare, Gallery, Launch, PhoneLab, Studio, ZoomDemo } from './experiences';
 import { VisionPage, VisionSpotlight } from './vision';
 import { UltraDetails } from './ultra-details';
 import { OneUIReference } from './one-ui-reference';
+import { HeritagePage } from './heritage';
 
 type Model = typeof models[number];
 
@@ -38,7 +39,7 @@ function ModelPage({model}: {model: Model}) {
 }
 
 function SeriesPage() {
-  return <><Intro label="THE GALAXY LINEUP" title="Find your Galaxy.">Meet five flagship concepts, from the compact Galaxy S27 to the camera-first Galaxy S27 Vision.</Intro><div className="shell"><ModelCards/></div><VisionSpotlight/><Related pages={['compare','studio','design']}/></>;
+  return <><Intro label="THE GALAXY LINEUP" title="Find your Galaxy.">Explore the Galaxy S27 Series and the new three-display Galaxy Heritage foldable concept.</Intro><div className="shell"><ModelCards/></div><VisionSpotlight/><Related pages={['compare','studio',heritage.slug]}/></>;
 }
 
 function FeatureVisual({art}: {art: string}) {
@@ -74,7 +75,7 @@ function Directory() {
 function FAQ() {
   const questions = [
     ['Are these official Samsung products?', 'This is an independent competition entry. Galaxy S27 devices and One UI 9.6 specifications on this site are fictional proposals.'],
-    ['Which device is new to this concept?', 'Galaxy S27 Vision joins the lineup with a two-stage Capture Key and a camera interface built around it. The Galaxy S27 Edge is the thinner 5.8 mm concept.'],
+    ['What is Galaxy Heritage?', 'Galaxy Heritage is a book-fold concept with a full cover display, an inner canvas and a small rear Glance screen. The Heritage page lets you try all three.'],
     ['How do the AI demos work?', 'The four browser demos use sample schedules, draft rewrites, translations and a color treatment. The examples run locally without a connection to an AI service.'],
     ['Do you collect my design choices?', 'Design Studio keeps a saved configuration in your browser. You can also download a plain-text copy or clear the saved design.'],
     ['Can I buy one of the phones?', 'Design Studio is a concept configurator. The displayed price is illustrative, and the site has no checkout or order system.'],
@@ -85,6 +86,7 @@ function FAQ() {
 
 export function ContentPage({slug}: {slug: string}) {
   if (slug === vision.slug) return <VisionPage/>;
+  if (slug === heritage.slug) return <HeritagePage/>;
   const model = models.find(item => item.slug === slug);
   if (model) return <ModelPage model={model}/>;
   if (stories[slug]) return <StoryPage slug={slug}/>;
@@ -100,7 +102,7 @@ export function ContentPage({slug}: {slug: string}) {
       <PhoneLab/>
       <Related pages={['one-ui','now-brief','security']}/>
     </>;
-    case 'launch': return <><Intro label="GALAXY S27 SERIES" title="The launch experience.">Step through the reveals for S27 Ultra, Edge and Vision, then explore the camera and software behind the lineup.</Intro><Launch/><Related pages={['series','one-ui','studio']}/></>;
+    case 'launch': return <><Intro label="GALAXY LAUNCH" title="The launch experience.">Step through the S27 Series reveal, meet Galaxy Heritage, and explore the camera and software concepts.</Intro><Launch/><Related pages={['series','one-ui','studio']}/></>;
     case 'studio': return <><Intro label="GALAXY DESIGN STUDIO" title="Build your S27.">Choose a model, finish and storage, then save or download your concept configuration.</Intro><Studio/><Related pages={['compare','finishes','series']}/></>;
     case 'faq': return <FAQ/>;
     case 'directory': return <Directory/>;

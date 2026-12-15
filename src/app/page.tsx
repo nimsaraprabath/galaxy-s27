@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { Action, Art, Icon } from '../components/ui';
 import { ModelCards } from '../components/pages';
 import { VisionSpotlight } from '../components/vision';
+import { HeritageSpotlight } from '../components/heritage';
+import { UltraDetails } from '../components/ultra-details';
 
 const ultraSpecs = [
   ['200 MP', 'Main camera'],
@@ -64,6 +66,8 @@ export default function Home() {
       </dl>
     </section>
 
+    <HeritageSpotlight/>
+
     <section className="shell home-section" aria-labelledby="lineup-title">
       <div className="section-heading motion-reveal">
         <h2 id="lineup-title">The Galaxy S27 lineup</h2>
@@ -72,7 +76,21 @@ export default function Home() {
       <ModelCards/>
     </section>
 
+    <section className="shell home-section" aria-labelledby="edge-home-title">
+      <div className="edge-editorial motion-reveal">
+        <Art name="galaxy-s27-edge" alt="Dusk Blue Galaxy S27 Edge concept"/>
+        <div>
+          <p className="eyebrow">DESIGNED TO CARRY</p>
+          <h2 id="edge-home-title">Galaxy S27 Edge</h2>
+          <p>A 5.8 mm profile and a full 6.7-inch display. See how the Edge balances screen size and weight.</p>
+          <Action to="galaxy-s27-edge">Explore the Edge</Action>
+        </div>
+      </div>
+    </section>
+
     <VisionSpotlight/>
+
+    <UltraDetails/>
 
     <section className="shell home-section" aria-labelledby="experience-title">
       <div className="section-heading motion-reveal"><h2 id="experience-title">Explore what’s inside</h2></div>
@@ -87,7 +105,7 @@ export default function Home() {
     <section className="shell home-section">
       <div className="studio-banner motion-reveal">
         <div><h2>Design Studio</h2><p>Pick a model, finish, and storage for your concept Galaxy.</p></div>
-        <Action to="studio" primary>Build your Galaxy</Action>
+        <div className="action-row"><Action to="studio" primary>Build your Galaxy</Action><Action to="launch">Revisit the launch</Action></div>
       </div>
     </section>
   </>;

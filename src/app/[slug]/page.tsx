@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { pageName, routes, stories, vision } from '../../catalog';
+import { heritage, pageName, routes, stories, vision } from '../../catalog';
 import { ContentPage } from '../../components/pages';
 
 type Props = {params: Promise<{slug: string}>};
@@ -13,6 +13,9 @@ export function generateStaticParams() {
 
 export async function generateMetadata({params}: Props): Promise<Metadata> {
   const {slug} = await params;
+  if (slug === heritage.slug) {
+    return {title:heritage.name, description:'Meet the independent Samsung Galaxy Heritage foldable concept and try its cover, inner Canvas and rear Glance displays.'};
+  }
   if (slug === vision.slug) {
     return {
       title:vision.name,
