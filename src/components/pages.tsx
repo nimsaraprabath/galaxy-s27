@@ -6,6 +6,8 @@ import { VisionPage, VisionSpotlight } from './vision';
 import { UltraDetails } from './ultra-details';
 import { OneUIReference } from './one-ui-reference';
 import { HeritagePage } from './heritage';
+import { InteriorGuide, PageJump } from './interior-guide';
+import { CameraPlanner } from './camera-planner';
 
 type Model = typeof models[number];
 
@@ -29,11 +31,13 @@ function ModelPage({model}: {model: Model}) {
   const edge = model.slug === 'galaxy-s27-edge';
   return <>
     <section className={`product-hero ${ultra ? 'ultra-hero' : ''}`}><div className="shell product-layout">
-      <div className="product-copy"><p className="eyebrow">{edge ? 'NEW MODEL CONCEPT' : 'GALAXY S27 SERIES'}</p><h1>{model.name}</h1><p className="product-tagline">{model.line}</p><p className="lede">{modelNotes[model.slug]}</p><div className="action-row"><Action to={`/studio/?model=${model.slug}`} primary>Configure concept</Action><Action to="compare">Compare models</Action></div></div>
+      <div className="product-copy"><p className="eyebrow">{edge ? 'NEW MODEL CONCEPT' : 'GALAXY S27 SERIES'}</p><h1>{model.name}</h1><p className="product-tagline">{model.line}</p><p className="lede">{modelNotes[model.slug]}</p><div className="action-row"><Action to={`/studio/?model=${model.slug}`} primary>Configure concept</Action><Action to={`/compare/?model=${model.slug}`}>Compare models</Action></div></div>
       <div className="product-art"><Art name={ultra ? 'ultra-titanium' : model.slug} alt={`${model.name} concept render in ${model.finish}`} eager/><span>{model.finish}</span></div>
     </div></section>
+    <PageJump items={[['field-guide','In everyday use'],['concept-specs','Specifications']]}/>
     {ultra && <UltraDetails/>}
-    <section className="shell section-pad"><h2>Concept specifications</h2><dl className="spec-grid">{[['Display',model.display],['Main camera',model.camera],['Telephoto',model.zoom],['Battery',model.battery],['Thickness',model.depth],['Weight',model.weight],['Chip',model.chip],['Storage',model.storage.join(' / ')],['S Pen',model.pen === '—' ? 'No built-in pen' : model.pen]].map(([key,value]) => <div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl></section>
+    <InteriorGuide slug={model.slug} device/>
+    <section className="shell section-pad interior-anchor" id="concept-specs"><h2>Concept specifications</h2><dl className="spec-grid">{[['Display',model.display],['Main camera',model.camera],['Telephoto',model.zoom],['Battery',model.battery],['Thickness',model.depth],['Weight',model.weight],['Chip',model.chip],['Storage',model.storage.join(' / ')],['S Pen',model.pen === '—' ? 'No built-in pen' : model.pen]].map(([key,value]) => <div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl></section>
     <Related pages={edge ? ['design','battery','one-ui'] : ['camera','one-ui','finishes']}/>
   </>;
 }
@@ -51,11 +55,19 @@ function FeatureVisual({art}: {art: string}) {
 function StoryPage({slug}: {slug: string}) {
   const [label,title,description,art,details,related] = stories[slug];
   const demo = ['now-brief','writing-assist','live-translate','photo-assist'].includes(slug);
+  const camera = slug === 'camera';
   return <>
     <section className="shell story-hero"><div className="story-copy"><p className="eyebrow">{label}</p><h1>{title}</h1><p className="lede">{description}</p>{slug === 'galaxy-ai' && <div className="action-row"><Action to="writing-assist" primary>Try Writing Assist</Action></div>}</div><FeatureVisual art={art}/></section>
-    {demo && <section className="shell demo-section"><AIDemo kind={slug}/></section>}
-    {slug === 'space-zoom' && <section className="shell demo-section"><ZoomDemo/></section>}
-    <section className="shell story-details" aria-label={`${label} features`}>{details.map(([heading,copy]) => <article key={heading}><h2>{heading}</h2><p>{copy}</p></article>)}</section>
+    <PageJump items={[
+      ...((demo || slug === 'space-zoom') ? [['feature-demo','Try the demo']] as const : []),
+      ...(camera ? [['shot-planner','Shot planner']] as const : []),
+      ['feature-details','Features'],['field-guide','In practice'],
+    ]}/>
+    {demo && <section id="feature-demo" className="shell demo-section interior-anchor"><AIDemo kind={slug}/></section>}
+    {slug === 'space-zoom' && <section id="feature-demo" className="shell demo-section interior-anchor"><ZoomDemo/></section>}
+    {camera && <CameraPlanner/>}
+    <section id="feature-details" className="shell story-details interior-anchor" aria-label={`${label} features`}>{details.map(([heading,copy]) => <article key={heading}><h2>{heading}</h2><p>{copy}</p></article>)}</section>
+    <InteriorGuide slug={slug}/>
     <Related pages={related}/>
   </>;
 }
@@ -66,6 +78,7 @@ function OneUIPage({lab = false}: {lab?: boolean}) {
     <Intro label={lab ? 'ONE UI LAB' : 'GALAXY SOFTWARE'} title="One UI Web OS.">
       Explore the lock screen, apps and Quick Panel in the live simulator below.
     </Intro>
+    <PageJump items={[['simulator','Live simulator'],['field-guide','Getting around']]}/>
     <OneUIReference/>
     {!lab && <section className="shell section-pad" aria-labelledby="one-ui-concept-title">
       <div className="section-heading">
@@ -75,6 +88,7 @@ function OneUIPage({lab = false}: {lab?: boolean}) {
         {details.map(([heading, copy]) => <article key={heading}><h3>{heading}</h3><p>{copy}</p></article>)}
       </div>
     </section>}
+    <InteriorGuide slug="one-ui"/>
     <Related pages={lab ? ['one-ui','now-brief','galaxy-heritage'] : ['now-brief','security','galaxy-heritage']}/>
   </>;
 }
@@ -106,7 +120,7 @@ export function ContentPage({slug}: {slug: string}) {
   switch (slug) {
     case 'series': return <SeriesPage/>;
     case 'compare': return <><Intro label="SIDE BY SIDE" title="Compare the S27 Series.">Choose two devices to compare their proposed hardware, camera systems and storage.</Intro><Compare/><Related pages={['series','studio','finishes']}/></>;
-    case 'finishes': return <><Intro label="MATERIALS & FINISHES" title="Four shades of Galaxy.">A palette that runs from soft titanium violet to deep graphite.</Intro><div className="shell finish-grid">{finishes.map(finish => <figure key={finish.name}><div className="finish-panel" style={{background:`linear-gradient(147deg,${finish.hue},${finish.color} 46%,${finish.background})`}}/><figcaption><h2>{finish.name}</h2><p>{models.find(model => model.finish === finish.name)?.name} signature finish</p></figcaption></figure>)}</div><Related pages={['studio','design','series']}/></>;
+    case 'finishes': return <><Intro label="MATERIALS & FINISHES" title="The Galaxy finishes.">Explore the six signature finishes, from Titanium Violet to Heritage’s Jade Titanium.</Intro><div className="shell finish-grid">{finishes.map(finish => <figure key={finish.name}><div className="finish-panel" style={{background:`linear-gradient(147deg,${finish.hue},${finish.color} 46%,${finish.background})`}}/><figcaption><h2>{finish.name}</h2><p>{models.find(model => model.finish === finish.name)?.name} signature finish</p></figcaption></figure>)}</div><Related pages={['studio','design','series']}/></>;
     case 'gallery': return <><Intro label="CONCEPT IMAGERY" title="The S27 gallery.">Explore the device renders and an illustrative Nightography scene at full size.</Intro><Gallery/><Related pages={['camera','nightography','photo-assist']}/></>;
     case 'launch': return <><Intro label="GALAXY LAUNCH" title="The launch experience.">Step through the S27 Series reveal, meet Galaxy Heritage, and explore the camera and software concepts.</Intro><Launch/><Related pages={['series','one-ui','studio']}/></>;
     case 'studio': return <><Intro label="GALAXY DESIGN STUDIO" title="Build your S27.">Choose a model, finish and storage, then save or download your concept configuration.</Intro><Studio/><Related pages={['compare','finishes','series']}/></>;

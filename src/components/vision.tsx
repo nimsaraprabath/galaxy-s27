@@ -1,6 +1,7 @@
 import { vision } from '../catalog';
 import { Action, Art, Related } from './ui';
 import { VisionCapture } from './vision-capture';
+import { InteriorGuide, PageJump } from './interior-guide';
 
 export function VisionSpotlight() {
   return <section className="shell home-section" aria-labelledby="vision-spotlight-title">
@@ -43,7 +44,8 @@ export function VisionPage() {
         </figure>
       </div>
     </header>
-    <section className="shell vision-section vision-hardware" aria-labelledby="hardware-title">
+    <PageJump items={[['camera-hardware','Camera hardware'],['capture-lab','Capture Key demo'],['field-guide','In everyday use'],['vision-specs','Specifications']]}/>
+    <section className="shell vision-section vision-hardware interior-anchor" id="camera-hardware" aria-labelledby="hardware-title">
       <figure className="vision-optics motion-reveal">
         <Art name="vision-optics" alt="Macro render of the Vision’s three optically coated lenses and bronze titanium rings"/>
         <figcaption>Triple-camera system · Concept render</figcaption>
@@ -59,7 +61,8 @@ export function VisionPage() {
       </div>
     </section>
     <VisionCapture/>
-    <section className="shell vision-section" aria-labelledby="vision-specs-title">
+    <InteriorGuide slug={vision.slug} device/>
+    <section className="shell vision-section interior-anchor" id="vision-specs" aria-labelledby="vision-specs-title">
       <div className="vision-section-heading">
         <h2 id="vision-specs-title">Concept specifications</h2>
         <Action to={`/compare/?model=${vision.slug}`}>Compare Vision and Ultra</Action>

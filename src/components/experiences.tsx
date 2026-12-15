@@ -6,20 +6,51 @@ import { finishes, heritage, models, vision } from '../catalog';
 import { Action, Art, Icon } from './ui';
 
 const specs = [ ['Display','display'], ['Thickness','depth'], ['Weight','weight'], ['Main camera','camera'], ['Telephoto','zoom'], ['Chip','chip'], ['Battery','battery'], ['Storage','storage'], ['S Pen','pen'] ] as const;
+type SpecKey = typeof specs[number][1];
+
+function specValue(model: typeof models[number], key: SpecKey) {
+  return key === 'storage' ? model.storage.join(' / ') : model[key];
+}
+
+const comparisonPairs = [
+  {label:'Compact vs. larger screen', first:'galaxy-s27', second:'galaxy-s27-plus'},
+  {label:'Thin vs. full-featured', first:'galaxy-s27-edge', second:'galaxy-s27-ultra'},
+  {label:'Camera-first vs. foldable', first:vision.slug, second:heritage.slug},
+] as const;
 
 export function Compare() {
   const [first,setFirst] = useState(2);
   const [second,setSecond] = useState(3);
+  const [differencesOnly, setDifferencesOnly] = useState(false);
   useEffect(() => {
     const requested = new URLSearchParams(window.location.search).get('model');
     const index = models.findIndex(model => model.slug === requested);
-    if (index !== -1) setFirst(index);
+    if (index === -1) return;
+    setFirst(index);
+    if (index === 3) setSecond(2);
   }, []);
   const selected = [models[first],models[second]];
-  return <section className="shell" aria-label="Device comparison"><div className="comparison">
+  const visibleSpecs = differencesOnly ? specs.filter(([,key]) => specValue(selected[0],key) !== specValue(selected[1],key)) : specs;
+
+  return <section className="shell" aria-label="Device comparison">
+    <div className="compare-options">
+      <div className="options" role="group" aria-label="Suggested device pairs">
+        {comparisonPairs.map(pair => <button type="button" className="option" key={pair.label}
+          aria-pressed={selected[0].slug === pair.first && selected[1].slug === pair.second}
+          onClick={() => {setFirst(models.findIndex(model => model.slug === pair.first)); setSecond(models.findIndex(model => model.slug === pair.second));}}>
+          {pair.label}
+        </button>)}
+      </div>
+      <label><input type="checkbox" checked={differencesOnly} onChange={event => setDifferencesOnly(event.target.checked)}/> Show differences only</label>
+    </div>
+    <div className="comparison">
     <div className="compare-pickers">{selected.map((model,index) => <div key={index}><label htmlFor={`compare-${index}`}>Device {index + 1}</label><select id={`compare-${index}`} value={index === 0 ? first : second} onChange={event => (index === 0 ? setFirst : setSecond)(Number(event.target.value))}>{models.map((item,itemIndex) => <option key={item.slug} value={itemIndex}>{item.name}</option>)}</select><Art name={model.slug} alt={`${model.name} concept render`}/><Action to={model.slug}>View details</Action></div>)}</div>
-    <table><caption className="sr-only">Proposed Galaxy S27 specifications</caption><thead><tr><th scope="col">Feature</th>{selected.map((item,index) => <th key={index} scope="col">{item.name}</th>)}</tr></thead><tbody>{specs.map(([label,key]) => <tr key={key}><th scope="row">{label}</th>{selected.map((model,index) => <td key={index}>{key === 'storage' ? model.storage.join(' / ') : model[key]}</td>)}</tr>)}</tbody></table>
-  </div></section>;
+    <table><caption className="sr-only">Proposed Galaxy specifications</caption><thead><tr><th scope="col">Feature</th>{selected.map((item,index) => <th key={index} scope="col">{item.name}</th>)}</tr></thead>
+      <tbody>{visibleSpecs.map(([label,key]) => <tr key={key}><th scope="row">{label}</th>{selected.map((model,index) => <td key={index}>{specValue(model,key)}</td>)}</tr>)}</tbody>
+    </table>
+    {!visibleSpecs.length && <p className="compare-empty" role="status">These selections have the same listed specifications.</p>}
+    </div>
+  </section>;
 }
 
 const savedKey = 'galaxy-s27-configuration';

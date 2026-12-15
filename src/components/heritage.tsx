@@ -1,6 +1,7 @@
 import { heritage, heritageDisplays } from '../catalog';
 import { Action, Art, Related } from './ui';
 import { HeritageDemo } from './heritage-demo';
+import { InteriorGuide, PageJump } from './interior-guide';
 
 const heritageAlt = 'Jade Titanium Galaxy Heritage concept opened to its inner display, alongside a rear view showing the Glance screen';
 
@@ -46,7 +47,8 @@ export function HeritagePage() {
         </figure>
       </div>
     </header>
-    <section className="shell heritage-section" aria-labelledby="heritage-displays-title">
+    <PageJump items={[['heritage-displays','The three displays'],['heritage-demo','Try the displays'],['field-guide','In everyday use'],['heritage-specs','Specifications']]}/>
+    <section className="shell heritage-section interior-anchor" id="heritage-displays" aria-labelledby="heritage-displays-title">
       <div className="heritage-heading"><h2 id="heritage-displays-title">Three displays, three jobs.</h2></div>
       <div className="heritage-display-grid">
         {heritageDisplays.map(display => <article key={display.name} className="motion-reveal">
@@ -56,7 +58,8 @@ export function HeritagePage() {
       </div>
     </section>
     <HeritageDemo/>
-    <section className="shell heritage-section" aria-labelledby="heritage-specs-title">
+    <InteriorGuide slug={heritage.slug} device/>
+    <section className="shell heritage-section interior-anchor" id="heritage-specs" aria-labelledby="heritage-specs-title">
       <div className="section-heading">
         <h2 id="heritage-specs-title">Concept specifications</h2>
         <Action to={`/compare/?model=${heritage.slug}`}>Compare with Ultra</Action>

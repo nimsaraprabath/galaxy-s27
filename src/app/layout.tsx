@@ -8,6 +8,7 @@ import './globals.css';
 import './vision.css';
 import './flagship.css';
 import './heritage.css';
+import './interiors.css';
 
 export const metadata: Metadata = {
   title: { default: 'Samsung Galaxy S27 Series — Launch Concept', template: '%s | Samsung Galaxy S27 Concept' },
