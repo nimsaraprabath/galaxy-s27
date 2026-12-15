@@ -59,7 +59,7 @@ export const finishes = [
 ];
 
 export const sections: [string, string[]][] = [
-  ['Overview',['home','series','galaxy-s27','galaxy-s27-plus','galaxy-s27-edge','galaxy-s27-ultra',vision.slug,heritage.slug,'compare']],
+  ['Overview',['home','series','find-your-galaxy','galaxy-s27','galaxy-s27-plus','galaxy-s27-edge','galaxy-s27-ultra',vision.slug,heritage.slug,'compare']],
   ['Hardware',['design','finishes','display','performance','battery']],
   ['Camera',['camera','nightography','space-zoom','video','gallery']],
   ['Galaxy AI',['galaxy-ai','now-brief','writing-assist','live-translate','photo-assist']],
@@ -90,9 +90,14 @@ export const stories: Record<string, Story> = {
 };
 
 export const labels: Record<string, string> = {
+  'find-your-galaxy':'Galaxy Finder',
   home:'Home',series:'S27 Series',compare:'Compare',finishes:'Finishes',camera:'Camera',nightography:'Nightography','space-zoom':'Space Zoom',video:'Pro Video',gallery:'Gallery','live-translate':'Live Translate','photo-assist':'Photo Assist','one-ui':'One UI Web OS','one-ui-lab':'One UI Lab',launch:'Launch Experience',studio:'Design Studio',faq:'FAQ',directory:'Explore All',security:'Privacy & Security',ecosystem:'Ecosystem',...Object.fromEntries(models.map(model=>[model.slug, model.name])),
 };
 
 export const pageName = (slug: string) => labels[slug] ?? stories[slug]?.[0].split(' · ').at(-1) ?? slug;
 export const routes = sections.flatMap(([,pages])=>pages);
 export const path = (slug: string) => slug === 'home' ? '/' : `/${slug}/`;
+
+export function comparisonPath(first: string, second: string) {
+  return `/compare/?${new URLSearchParams({model:first, against:second})}`;
+}

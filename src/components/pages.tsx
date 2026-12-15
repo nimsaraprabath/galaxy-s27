@@ -8,6 +8,7 @@ import { OneUIReference } from './one-ui-reference';
 import { HeritagePage } from './heritage';
 import { InteriorGuide, PageJump } from './interior-guide';
 import { CameraPlanner } from './camera-planner';
+import { GalaxyFinder } from './galaxy-finder';
 
 type Model = typeof models[number];
 
@@ -43,7 +44,7 @@ function ModelPage({model}: {model: Model}) {
 }
 
 function SeriesPage() {
-  return <><Intro label="THE GALAXY LINEUP" title="Find your Galaxy.">Explore the Galaxy S27 Series and the new three-display Galaxy Heritage foldable concept.</Intro><div className="shell"><ModelCards/></div><VisionSpotlight/><Related pages={['compare','studio',heritage.slug]}/></>;
+  return <><Intro label="THE GALAXY LINEUP" title="Find your Galaxy.">Explore the Galaxy S27 Series and the new three-display Galaxy Heritage foldable concept.</Intro><div className="shell"><div className="action-row series-actions"><Action to="find-your-galaxy" primary>Try Galaxy Finder</Action><Action to="compare">Compare models</Action></div><ModelCards/></div><VisionSpotlight/><Related pages={['compare','studio',heritage.slug]}/></>;
 }
 
 function FeatureVisual({art}: {art: string}) {
@@ -119,7 +120,8 @@ export function ContentPage({slug}: {slug: string}) {
 
   switch (slug) {
     case 'series': return <SeriesPage/>;
-    case 'compare': return <><Intro label="SIDE BY SIDE" title="Compare the S27 Series.">Choose two devices to compare their proposed hardware, camera systems and storage.</Intro><Compare/><Related pages={['series','studio','finishes']}/></>;
+    case 'find-your-galaxy': return <><Intro label="GALAXY FINDER" title="Find your Galaxy.">Choose a priority and a budget. Explore the matches, then shortlist two phones to compare.</Intro><GalaxyFinder/><Related pages={['compare','series','studio']}/></>;
+    case 'compare': return <><Intro label="SIDE BY SIDE" title="Compare Galaxy concepts.">Choose two devices to compare their proposed hardware, camera systems and storage.</Intro><Compare/><Related pages={['find-your-galaxy','studio','finishes']}/></>;
     case 'finishes': return <><Intro label="MATERIALS & FINISHES" title="The Galaxy finishes.">Explore the six signature finishes, from Titanium Violet to Heritage’s Jade Titanium.</Intro><div className="shell finish-grid">{finishes.map(finish => <figure key={finish.name}><div className="finish-panel" style={{background:`linear-gradient(147deg,${finish.hue},${finish.color} 46%,${finish.background})`}}/><figcaption><h2>{finish.name}</h2><p>{models.find(model => model.finish === finish.name)?.name} signature finish</p></figcaption></figure>)}</div><Related pages={['studio','design','series']}/></>;
     case 'gallery': return <><Intro label="CONCEPT IMAGERY" title="The S27 gallery.">Explore the device renders and an illustrative Nightography scene at full size.</Intro><Gallery/><Related pages={['camera','nightography','photo-assist']}/></>;
     case 'launch': return <><Intro label="GALAXY LAUNCH" title="The launch experience.">Step through the S27 Series reveal, meet Galaxy Heritage, and explore the camera and software concepts.</Intro><Launch/><Related pages={['series','one-ui','studio']}/></>;

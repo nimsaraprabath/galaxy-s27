@@ -13,6 +13,9 @@ export function generateStaticParams() {
 
 export async function generateMetadata({params}: Props): Promise<Metadata> {
   const {slug} = await params;
+  if (slug === 'find-your-galaxy') {
+    return {title:pageName(slug), description:'Find a Galaxy concept based on your priorities and budget, then compare your shortlist.'};
+  }
   if (slug === 'one-ui' || slug === 'one-ui-lab') {
     return {title:pageName(slug), description:'Try the live One UI Web OS simulator and explore the lock screen, apps and Quick Panel.'};
   }

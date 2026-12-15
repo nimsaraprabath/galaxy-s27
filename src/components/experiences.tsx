@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { finishes, heritage, models, vision } from '../catalog';
+import { comparisonPath, finishes, heritage, models, vision } from '../catalog';
 import { Action, Art, Icon } from './ui';
 
 const specs = [ ['Display','display'], ['Thickness','depth'], ['Weight','weight'], ['Main camera','camera'], ['Telephoto','zoom'], ['Chip','chip'], ['Battery','battery'], ['Storage','storage'], ['S Pen','pen'] ] as const;
@@ -22,15 +22,30 @@ export function Compare() {
   const [first,setFirst] = useState(2);
   const [second,setSecond] = useState(3);
   const [differencesOnly, setDifferencesOnly] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [shareStatus, setShareStatus] = useState('');
+  const [origin, setOrigin] = useState('');
   useEffect(() => {
-    const requested = new URLSearchParams(window.location.search).get('model');
-    const index = models.findIndex(model => model.slug === requested);
-    if (index === -1) return;
-    setFirst(index);
-    if (index === 3) setSecond(2);
+    const params = new URLSearchParams(window.location.search);
+    const firstIndex = models.findIndex(model => model.slug === params.get('model'));
+    const secondIndex = models.findIndex(model => model.slug === params.get('against'));
+    setOrigin(window.location.origin);
+    if (firstIndex !== -1) setFirst(firstIndex);
+    if (secondIndex !== -1) setSecond(secondIndex);
+    else if (firstIndex === 3) setSecond(2);
   }, []);
   const selected = [models[first],models[second]];
+  const shareUrl = origin + comparisonPath(selected[0].slug, selected[1].slug);
   const visibleSpecs = differencesOnly ? specs.filter(([,key]) => specValue(selected[0],key) !== specValue(selected[1],key)) : specs;
+
+  async function copyComparison() {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setShareStatus('Comparison link copied.');
+    } catch {
+      setShareStatus('Copy the link from the field.');
+    }
+  }
 
   return <section className="shell" aria-label="Device comparison">
     <div className="compare-options">
@@ -41,7 +56,18 @@ export function Compare() {
           {pair.label}
         </button>)}
       </div>
-      <label><input type="checkbox" checked={differencesOnly} onChange={event => setDifferencesOnly(event.target.checked)}/> Show differences only</label>
+      <div className="compare-view-options">
+        <label><input type="checkbox" checked={differencesOnly} onChange={event => setDifferencesOnly(event.target.checked)}/> Show differences only</label>
+        <button className="option" type="button" onClick={() => {setShareOpen(!shareOpen);setShareStatus('');}}
+          aria-expanded={shareOpen} aria-controls="comparison-share">Share this comparison</button>
+      </div>
+    </div>
+    <div id="comparison-share" hidden={!shareOpen}>
+      <div className="comparison-share">
+        <label>Comparison link<input type="url" readOnly value={shareUrl} onFocus={event => event.currentTarget.select()}/></label>
+        <button type="button" className="button secondary" onClick={copyComparison}>Copy link</button>
+        <p role="status">{shareStatus}</p>
+      </div>
     </div>
     <div className="comparison">
     <div className="compare-pickers">{selected.map((model,index) => <div key={index}><label htmlFor={`compare-${index}`}>Device {index + 1}</label><select id={`compare-${index}`} value={index === 0 ? first : second} onChange={event => (index === 0 ? setFirst : setSecond)(Number(event.target.value))}>{models.map((item,itemIndex) => <option key={item.slug} value={itemIndex}>{item.name}</option>)}</select><Art name={model.slug} alt={`${model.name} concept render`}/><Action to={model.slug}>View details</Action></div>)}</div>

@@ -71,7 +71,7 @@ export default function Home() {
     <section className="shell home-section" aria-labelledby="lineup-title">
       <div className="section-heading motion-reveal">
         <h2 id="lineup-title">The Galaxy S27 lineup</h2>
-        <Action to="compare">Compare models</Action>
+        <div className="action-row"><Action to="find-your-galaxy" primary>Try Galaxy Finder</Action><Action to="compare">Compare models</Action></div>
       </div>
       <ModelCards/>
     </section>
