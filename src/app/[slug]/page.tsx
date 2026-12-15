@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { pageName, routes, stories } from '../../catalog';
+import { pageName, routes, stories, vision } from '../../catalog';
 import { ContentPage } from '../../components/pages';
 
 type Props = {params: Promise<{slug: string}>};
@@ -13,6 +13,12 @@ export function generateStaticParams() {
 
 export async function generateMetadata({params}: Props): Promise<Metadata> {
   const {slug} = await params;
+  if (slug === vision.slug) {
+    return {
+      title:vision.name,
+      description:'Meet the independent Samsung Galaxy S27 Vision concept. Explore its Titanium Bronze design and try the two-stage Capture Key.',
+    };
+  }
   return {title: pageName(slug), description: stories[slug]?.[2] ?? `Explore ${pageName(slug)} in the independent Galaxy S27 launch concept.`};
 }
 

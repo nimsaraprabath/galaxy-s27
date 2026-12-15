@@ -5,6 +5,7 @@ import { Navigation } from '../components/navigation';
 import { Mark } from '../components/ui';
 import { pageName, path } from '../catalog';
 import './globals.css';
+import './vision.css';
 
 export const metadata: Metadata = {
   title: { default: 'Samsung Galaxy S27 Series — Launch Concept', template: '%s | Samsung Galaxy S27 Concept' },

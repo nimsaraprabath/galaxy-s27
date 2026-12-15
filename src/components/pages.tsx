@@ -1,7 +1,8 @@
 import Link from 'next/link';
-import { finishes, models, pageName, path, sections, stories } from '../catalog';
+import { finishes, models, pageName, path, sections, stories, vision } from '../catalog';
 import { Action, Art, Icon, Intro, Related } from './ui';
 import { AIDemo, Compare, Gallery, Launch, PhoneLab, Studio, ZoomDemo } from './experiences';
+import { VisionPage, VisionSpotlight } from './vision';
 
 type Model = typeof models[number];
 
@@ -28,7 +29,7 @@ function ModelPage({model}: {model: Model}) {
   return <>
     <section className={`product-hero ${ultra ? 'ultra-hero' : ''}`}><div className="shell product-layout">
       <div className="product-copy"><p className="eyebrow">{edge ? 'NEW MODEL CONCEPT' : 'GALAXY S27 SERIES'}</p><h1>{model.name}</h1><p className="product-tagline">{model.line}</p><p className="lede">{modelNotes[model.slug]}</p><div className="action-row"><Action to={`/studio/?model=${model.slug}`} primary>Configure concept</Action><Action to="compare">Compare models</Action></div></div>
-      <div className="product-art"><Art name={ultra ? 'hero-mobile' : model.slug} alt={`${model.name} concept render in ${model.finish}`} eager/><span>{model.finish}</span></div>
+      <div className="product-art"><Art name={ultra ? 'hero-ultra-mobile-v2' : model.slug} alt={`${model.name} concept render in ${model.finish}`} eager/><span>{model.finish}</span></div>
     </div></section>
     <section className="shell section-pad"><h2>Concept specifications</h2><dl className="spec-grid">{[['Display',model.display],['Main camera',model.camera],['Telephoto',model.zoom],['Battery',model.battery],['Thickness',model.depth],['Weight',model.weight],['Chip',model.chip],['Storage',model.storage.join(' / ')],['S Pen',model.pen === '—' ? 'No built-in pen' : model.pen]].map(([key,value]) => <div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl></section>
     <Related pages={edge ? ['design','battery','one-ui'] : ['camera','one-ui','finishes']}/>
@@ -36,7 +37,7 @@ function ModelPage({model}: {model: Model}) {
 }
 
 function SeriesPage() {
-  return <><Intro label="THE GALAXY LINEUP" title="Four ways to go Galaxy.">Meet S27, S27+, the new S27 Edge and S27 Ultra. Each concept makes a different choice about size, reach and the way it fits in your hand.</Intro><div className="shell"><div className="lineup-art"><Art name="lineup" alt="The four S27 concept phones in graphite, silver, blue and violet" eager/></div><ModelCards/><div className="edge-promo"><div><p className="eyebrow">GALAXY S27 EDGE</p><h2>A flagship drawn thinner.</h2><p>A 5.8 mm concept with a full 6.7-inch display.</p></div><Action to="galaxy-s27-edge" primary>Meet Galaxy S27 Edge</Action></div></div><Related pages={['compare','studio','design']}/></>;
+  return <><Intro label="THE GALAXY LINEUP" title="Find your Galaxy.">Meet five flagship concepts, from the compact Galaxy S27 to the camera-first Galaxy S27 Vision.</Intro><div className="shell"><ModelCards/></div><VisionSpotlight/><Related pages={['compare','studio','design']}/></>;
 }
 
 function FeatureVisual({art}: {art: string}) {
@@ -48,7 +49,7 @@ function FeatureVisual({art}: {art: string}) {
       <div className="mini-card"><Icon name="calendar" size={18}/> 10:00 · Design review</div>
     </div>
   </div>;
-  if (art === 'display') return <div className="feature-visual display-visual"><Art name="hero-mobile" alt="The S27 Ultra concept display with a violet light wallpaper" eager/></div>;
+  if (art === 'display') return <div className="feature-visual display-visual"><Art name="hero-ultra-mobile-v2" alt="The S27 Ultra concept display with a violet light wallpaper" eager/></div>;
   if (art === 'chip' || art === 'battery') return <div className={`feature-visual ${art}-visual`} aria-hidden="true"><div className="engineering"><Icon name={art} size={44}/><strong>{art === 'chip' ? 'X1 Pro' : '5,500'}</strong><span>{art === 'chip' ? 'FOR GALAXY' : 'mAh · ULTRA'}</span></div></div>;
   return <div className="feature-visual"><Art name={art} alt={artDescriptions[art]} eager/></div>;
 }
@@ -66,13 +67,13 @@ function StoryPage({slug}: {slug: string}) {
 }
 
 function Directory() {
-  return <><Intro label="SITE DIRECTORY" title="Explore all 30 pages.">Find a Galaxy model, hardware feature, software demo or launch experience.</Intro><div className="shell directory-grid page-directory">{sections.map(([section,pages]) => <section key={section}><h2>{section}</h2><ul>{pages.map(page => <li key={page}><Link href={path(page)}>{pageName(page)}</Link></li>)}</ul></section>)}</div></>;
+  return <><Intro label="SITE DIRECTORY" title="Explore the launch.">Find a Galaxy model, hardware feature, software demo or launch experience.</Intro><div className="shell directory-grid page-directory">{sections.map(([section,pages]) => <section key={section}><h2>{section}</h2><ul>{pages.map(page => <li key={page}><Link href={path(page)}>{pageName(page)}</Link></li>)}</ul></section>)}</div></>;
 }
 
 function FAQ() {
   const questions = [
     ['Are these official Samsung products?', 'This is an independent competition entry. Galaxy S27 devices and One UI 9.6 specifications on this site are fictional proposals.'],
-    ['Which device is new to this concept?', 'Galaxy S27 Edge is a 5.8 mm flagship proposal with a 6.7-inch display. See the Edge page for its full concept specifications.'],
+    ['Which device is new to this concept?', 'Galaxy S27 Vision joins the lineup with a two-stage Capture Key and a camera interface built around it. The Galaxy S27 Edge is the thinner 5.8 mm concept.'],
     ['How do the AI demos work?', 'The four browser demos use sample schedules, draft rewrites, translations and a color treatment. The examples run locally without a connection to an AI service.'],
     ['Do you collect my design choices?', 'Design Studio keeps a saved configuration in your browser. You can also download a plain-text copy or clear the saved design.'],
     ['Can I buy one of the phones?', 'Design Studio is a concept configurator. The displayed price is illustrative, and the site has no checkout or order system.'],
@@ -82,6 +83,7 @@ function FAQ() {
 }
 
 export function ContentPage({slug}: {slug: string}) {
+  if (slug === vision.slug) return <VisionPage/>;
   const model = models.find(item => item.slug === slug);
   if (model) return <ModelPage model={model}/>;
   if (stories[slug]) return <StoryPage slug={slug}/>;
@@ -104,7 +106,7 @@ export function ContentPage({slug}: {slug: string}) {
       <PhoneLab/>
       <Related pages={['one-ui','now-brief','security']}/>
     </>;
-    case 'launch': return <><Intro label="GALAXY S27 SERIES" title="The launch experience.">Step through the reveal, from the violet titanium flagship to the thinner S27 Edge and the software they share.</Intro><Launch/><Related pages={['series','one-ui','studio']}/></>;
+    case 'launch': return <><Intro label="GALAXY S27 SERIES" title="The launch experience.">Step through the reveals for S27 Ultra, Edge and Vision, then explore the camera and software behind the lineup.</Intro><Launch/><Related pages={['series','one-ui','studio']}/></>;
     case 'studio': return <><Intro label="GALAXY DESIGN STUDIO" title="Build your S27.">Choose a model, finish and storage, then save or download your concept configuration.</Intro><Studio/><Related pages={['compare','finishes','series']}/></>;
     case 'faq': return <FAQ/>;
     case 'directory': return <Directory/>;

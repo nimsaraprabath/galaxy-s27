@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Action, Art, Icon } from '../components/ui';
 import { ModelCards } from '../components/pages';
+import { VisionSpotlight } from '../components/vision';
 import { models } from '../catalog';
 
 const highlights = [
@@ -12,7 +13,7 @@ const edge = models[2];
 export default function Home() {
   return <>
     <section className="hero" aria-labelledby="hero-title">
-      <picture className="hero-image"><source media="(max-width: 700px)" srcSet="/assets/hero-mobile.webp"/><img src="/assets/hero.webp" alt="Two Galaxy S27 Ultra concept phones with violet titanium and a luminous purple display" fetchPriority="high" width="1536" height="1024"/></picture>
+      <picture className="hero-image"><source media="(max-width: 700px)" srcSet="/assets/hero-ultra-mobile-v2.webp"/><img src="/assets/hero-ultra-v2.webp" alt="Two Galaxy S27 Ultra concept phones with violet titanium and a luminous purple display" fetchPriority="high" width="1536" height="1024"/></picture>
       <div className="hero-scrim"/>
       <div className="shell hero-content">
         <p className="hero-kicker"><Icon name="sparkle" size={16}/> INDEPENDENT LAUNCH CONCEPT</p>
@@ -23,9 +24,10 @@ export default function Home() {
       <div className="shell hero-caption"><span>TITANIUM VIOLET</span><span aria-hidden="true"/> GALAXY S27 ULTRA</div>
     </section>
     <section className="metrics" aria-label="Series highlights"><div className="shell metrics-grid">{highlights.map(([icon,value,label]) => <div className="metric" key={value}><Icon name={icon} size={24}/><div><strong>{value}</strong><small>{label}</small></div></div>)}</div></section>
-    <section className="shell home-section" aria-labelledby="lineup-title"><div className="section-heading"><div><p className="eyebrow">THE LINEUP</p><h2 id="lineup-title">Find your Galaxy.</h2></div><Action to="compare">Compare models</Action></div><ModelCards/></section>
+    <VisionSpotlight/>
+    <section className="shell home-section" aria-labelledby="lineup-title"><div className="section-heading motion-reveal"><div><p className="eyebrow">THE LINEUP</p><h2 id="lineup-title">Find your Galaxy.</h2></div><Action to="compare">Compare models</Action></div><ModelCards/></section>
     <section className="shell home-section" aria-labelledby="edge-title">
-      <div className="edge-spotlight">
+      <div className="edge-spotlight motion-reveal">
         <div className="edge-spotlight-copy">
           <p className="eyebrow">NEW MODEL CONCEPT · DUSK BLUE</p>
           <h2 id="edge-title">{edge.name}</h2>
@@ -43,10 +45,10 @@ export default function Home() {
         <Art name={edge.slug} alt="Galaxy S27 Edge concept in Dusk Blue"/>
       </div>
     </section>
-    <section className="shell home-section feature-section" aria-labelledby="experience-title"><div className="section-heading"><div><p className="eyebrow">THE GALAXY EXPERIENCE</p><h2 id="experience-title">Inside the S27.</h2></div></div><div className="feature-grid">
+    <section className="shell home-section feature-section" aria-labelledby="experience-title"><div className="section-heading motion-reveal"><div><p className="eyebrow">THE GALAXY EXPERIENCE</p><h2 id="experience-title">Inside the S27.</h2></div></div><div className="feature-grid">
       <Link className="feature-card" href="/camera/"><Art name="camera" alt="Violet titanium camera rings in close detail"/><div><span>CAMERA</span><h3>Follow the light.</h3></div></Link>
       <Link className="feature-card" href="/galaxy-ai/"><Art name="ai" alt="Luminous violet glass ribbons"/><div><span>GALAXY AI</span><h3>Help, right when you need it.</h3></div></Link>
-      <Link className="feature-card one-ui-feature" href="/one-ui/"><Art name="hero-mobile" alt="Galaxy concept phone with its display lit"/><div><span>ONE UI 9.6</span><h3>A calmer Galaxy.</h3></div></Link>
+      <Link className="feature-card one-ui-feature" href="/one-ui/"><Art name="hero-ultra-mobile-v2" alt="Galaxy concept phone with its display lit"/><div><span>ONE UI 9.6</span><h3>A calmer Galaxy.</h3></div></Link>
     </div></section>
     <section className="shell home-section"><div className="studio-banner"><div><p className="eyebrow">DESIGN STUDIO</p><h2>Make it yours.</h2><p>Choose a model, finish and storage for your concept Galaxy.</p></div><Action to="studio" primary>Open Design Studio</Action></div></section>
   </>;

@@ -53,6 +53,8 @@ p{color:var(--muted)}
 .hero-image,.hero-image img,.hero-scrim{position:absolute;inset:0;width:100%;height:100%}
 .hero-image{left:auto;width:min(100%,1630px);z-index:-2}
 .hero-image img{object-fit:cover;object-position:center 48%}
+@keyframes product-arrival{from{transform:scale(1.045);opacity:.78}to{transform:scale(1);opacity:1}}
+.hero-image img{animation:product-arrival 1.05s cubic-bezier(.2,.68,.31,1) both}
 .hero-scrim{z-index:-1;background:linear-gradient(90deg,#08060f 0%,#08060fdc 14%,#08060f67 36%,transparent 57%),linear-gradient(0deg,#0a0714c7 0,transparent 21%)}
 .hero-content{padding-block:72px 95px;position:relative;animation:intro .65s ease-out both}
 .hero-kicker{display:inline-flex;align-items:center;gap:8px;border:1px solid #6e4b8e72;background:#26143984;padding:7px 11px;border-radius:5px;margin-bottom:25px;font-size:.75rem}
@@ -83,11 +85,12 @@ p{color:var(--muted)}
 .section-heading{display:flex;gap:23px;align-items:end;justify-content:space-between;margin-bottom:25px}
 .section-heading .eyebrow,.studio-banner .eyebrow,.edge-promo .eyebrow{margin-bottom:10px}
 .model-grid,.feature-grid,.finish-grid,.gallery-grid{display:grid;gap:16px}
-.model-grid,.finish-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.model-grid,.finish-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
 .model-card,.feature-card,.gallery-tile{overflow:hidden;border:1px solid var(--line);border-radius:var(--radius);background:#100c16;transition:border-color .2s,background .2s,transform .2s}
 .model-card:hover,.feature-card:hover,.gallery-tile:hover{transform:translateY(-3px);border-color:#6f508c;background:#191122}
 .model-art{height:clamp(190px,21vw,305px);overflow:hidden;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 80%,#211132,#0c0913 75%)}
-.model-art img{width:auto;height:100%;max-height:100%;max-width:93%;object-fit:contain;mix-blend-mode:screen}
+.model-art img{width:auto;height:100%;max-height:100%;max-width:93%;object-fit:contain;mix-blend-mode:screen;transition:transform .45s cubic-bezier(.2,.65,.22,1)}
+.model-card:hover .model-art img,.model-card:focus-visible .model-art img{transform:scale(1.05)}
 .model-copy{padding:18px 20px 22px}
 .model-copy h3{font-size:clamp(1.22rem,2vw,1.55rem)}
 .model-copy p{margin-top:7px;font-size:.91rem}
@@ -221,7 +224,7 @@ dialog::backdrop{background:#050309ca;backdrop-filter:blur(6px)}
 .launch-copy p{margin:11px 0 16px;color:#e0d3ef}
 .launch-controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-block:16px;color:var(--muted)}
 .launch-controls button:disabled{opacity:.48;transform:none}
-.launch-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.launch-options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none}
 .launch-options button{display:flex;flex-direction:column;gap:0;overflow:hidden;width:100%;height:100%;padding:0;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px}
 .launch-options button img{width:100%;aspect-ratio:2.5;object-fit:cover;object-position:center 47%}
 .launch-options button span{padding:9px 12px;font-size:.9rem;font-weight:600}

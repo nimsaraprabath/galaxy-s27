@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { finishes, models } from '../catalog';
+import { finishes, models, vision } from '../catalog';
 import { Action, Art, Icon } from './ui';
 
 const specs = [ ['Display','display'], ['Thickness','depth'], ['Weight','weight'], ['Main camera','camera'], ['Telephoto','zoom'], ['Chip','chip'], ['Battery','battery'], ['Storage','storage'], ['S Pen','pen'] ] as const;
@@ -10,6 +10,11 @@ const specs = [ ['Display','display'], ['Thickness','depth'], ['Weight','weight'
 export function Compare() {
   const [first,setFirst] = useState(2);
   const [second,setSecond] = useState(3);
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get('model');
+    const index = models.findIndex(model => model.slug === requested);
+    if (index !== -1) setFirst(index);
+  }, []);
   const selected = [models[first],models[second]];
   return <section className="shell" aria-label="Device comparison"><div className="comparison">
     <div className="compare-pickers">{selected.map((model,index) => <div key={index}><label htmlFor={`compare-${index}`}>Device {index + 1}</label><select id={`compare-${index}`} value={index === 0 ? first : second} onChange={event => (index === 0 ? setFirst : setSecond)(Number(event.target.value))}>{models.map((item,itemIndex) => <option key={item.slug} value={itemIndex}>{item.name}</option>)}</select><Art name={model.slug} alt={`${model.name} concept render`}/><Action to={model.slug}>View details</Action></div>)}</div>
@@ -20,6 +25,10 @@ export function Compare() {
 const savedKey = 'galaxy-s27-configuration';
 const money = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
 type Build = {model: string; finish: string; storage: string};
+
+function finishesFor(model: typeof models[number]) {
+  return finishes.filter(finish => (finish.name === vision.finish) === (model.slug === vision.slug));
+}
 
 export function Studio() {
   const [model,setModel] = useState(models[3]);
@@ -32,12 +41,13 @@ export function Studio() {
     let existing: Build | null = null;
     try { existing = JSON.parse(localStorage.getItem(savedKey) ?? 'null'); } catch { /* Storage can be unavailable. */ }
     const savedModel = models.find(item => item.slug === existing?.model);
-    const savedFinish = finishes.find(item => item.name === existing?.finish);
+    const savedFinish = savedModel && finishesFor(savedModel).find(item => item.name === existing?.finish);
     const savedStorage = existing?.storage;
     if (existing && savedModel && savedFinish && savedStorage && savedModel.storage.includes(savedStorage)) setSaved(existing);
     const requested = models.find(item => item.slug === new URLSearchParams(window.location.search).get('model'));
     if (requested) {
       setModel(requested);
+      setStorage(requested.storage[0]);
       setFinish(finishes.find(item => item.name === requested.finish) ?? finishes[0]);
     } else if (savedModel && savedFinish && savedStorage && savedModel.storage.includes(savedStorage)) {
       setModel(savedModel);
@@ -46,7 +56,7 @@ export function Studio() {
     }
   },[]);
 
-  const price = model.price + (storage === '512 GB' ? 120 : storage === '1 TB' ? 260 : 0);
+  const price = model.price + (storage === model.storage[0] ? 0 : storage === '1 TB' ? 260 : 120);
   const selection: Build = {model:model.slug,finish:finish.name,storage};
   const tone = finish.name === model.finish ? 'original' : finish.name.toLowerCase().split(' ').at(-1);
 
@@ -88,7 +98,7 @@ export function Studio() {
     <Art name={model.slug} alt={`${model.name}, ${finish.name} finish preview`} eager/><div><h2>{model.name}</h2><p>{finish.name} · {storage}</p></div></div>
     <section className="studio-controls" aria-label="Configuration options">
       <fieldset><legend>Model</legend><div className="options">{models.map(item => <button className="option" aria-pressed={item.slug === model.slug} key={item.slug} onClick={() => changeModel(item)}>{item.name}</button>)}</div></fieldset>
-      <fieldset><legend>Finish <span>{finish.name}</span></legend><div className="swatches">{finishes.map(item => <button className="swatch" key={item.name} style={{'--swatch':item.color} as CSSProperties} aria-label={item.name} title={item.name} aria-pressed={item.name === finish.name} onClick={() => {setFinish(item);setStatus('');}}/>)}</div></fieldset>
+      <fieldset><legend>Finish <span>{finish.name}</span></legend><div className="swatches">{finishesFor(model).map(item => <button className="swatch" key={item.name} style={{'--swatch':item.color} as CSSProperties} aria-label={item.name} title={item.name} aria-pressed={item.name === finish.name} onClick={() => {setFinish(item);setStatus('');}}/>)}</div></fieldset>
       <fieldset><legend>Storage</legend><div className="options">{model.storage.map(item => <button className="option" key={item} aria-pressed={item === storage} onClick={() => {setStorage(item);setStatus('');}}>{item}</button>)}</div></fieldset>
       <div className="studio-cost"><div><small>Illustrative price · USD</small><strong>{money.format(price)}</strong></div><div className="action-row"><button className="button primary" onClick={saveBuild}>Save build</button><button className="button secondary" onClick={downloadBuild}>Download</button></div></div>
       {saved && <button className="text-button" onClick={clearBuild}>Clear saved build</button>}
@@ -98,8 +108,11 @@ export function Studio() {
 }
 
 const gallery = [
-  {image:'hero',title:'Titanium Violet',alt:'Front and back views of the violet titanium Ultra concept'},
-  {image:'lineup',title:'The S27 family',alt:'S27, S27+, Edge and Ultra upright in a row'},
+  {image:'hero-ultra-v2',title:'Titanium Violet',alt:'Front and back views of the violet titanium Ultra concept'},
+  {image:'lineup',title:'The original S27 lineup',alt:'S27, S27+, Edge and Ultra upright in a row'},
+  {image:'vision-front-back',title:'Galaxy S27 Vision',alt:'Front and back views of the bronze Vision concept and its textured Capture Key'},
+  {image:'vision-optics',title:'Vision optics',alt:'Three multicoated camera lenses set into bronze titanium'},
+  {image:'vision-blue-hour',title:'Blue-hour study',alt:'Generated blue-hour scene with warm shop windows and a streetlamp reflected in wet stone'},
   {image:'camera',title:'The optical stack',alt:'Close view of three round camera lenses in brushed violet titanium'},
   {image:'night',title:'Aurora study',alt:'Violet aurora reflecting over an alpine lake'},
   {image:'design',title:'A thinner profile',alt:'Thin violet smartphone side profile and a dark stylus'},
@@ -118,8 +131,9 @@ export function Gallery() {
 }
 
 const chapters = [
-  ['Galaxy S27 Ultra','hero','Violet titanium, 200 MP imaging and an integrated S Pen.','galaxy-s27-ultra'],
-  ['Galaxy S27 Edge','lineup','The new 5.8 mm addition to the concept lineup.','galaxy-s27-edge'],
+  ['Galaxy S27 Ultra','hero-ultra-v2','Violet titanium, 200 MP imaging and an integrated S Pen.','galaxy-s27-ultra'],
+  ['Galaxy S27 Edge','lineup','A full-size display in a 5.8 mm concept frame.','galaxy-s27-edge'],
+  [vision.name,'vision-front-back','A textured Capture Key brings two-stage focus and capture to the S27 family.',vision.slug],
   ['A camera after dark','night','A Nightography study in light, depth and color.','nightography'],
   ['One UI 9.6','ai','A calmer interface and everyday Galaxy AI tools.','one-ui'],
 ] as const;
