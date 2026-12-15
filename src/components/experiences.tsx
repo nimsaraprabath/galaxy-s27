@@ -160,8 +160,8 @@ export function Launch() {
 
 const phoneScreens = ['Home', 'Quick Panel', 'Now Brief', 'Settings'] as const;
 const wallpapers = [
+  {name:'Dusk Blue', colors:'#284972, #070f20'},
   {name:'Violet', colors:'#4e2d79, #1b122b'},
-  {name:'Dusk Blue', colors:'#244b7b, #0c1a30'},
   {name:'Graphite', colors:'#4d5463, #131722'},
 ] as const;
 type Screen = typeof phoneScreens[number];
@@ -188,7 +188,7 @@ export function PhoneLab() {
 
   return <section className="shell lab-grid" aria-label="One UI concept simulator">
     <div className="lab-controls">
-      <h2>Explore the interface</h2>
+      <h2>One UI 9.6 concept</h2>
       <p>Change the wallpaper, check a sample Now Brief or adjust the phone from Quick Panel.</p>
       <div className="options" role="group" aria-label="Simulator screens">
         {phoneScreens.map(view => <button className="option" key={view} aria-pressed={screen === view} onClick={() => setScreen(view)}>{view}</button>)}
@@ -211,6 +211,7 @@ export function PhoneLab() {
         <div className="sim-body">
           {screen === 'Home' && <>
             <div className="sim-date">Tuesday, Dec 15</div>
+            <div className="sim-clock" aria-hidden="true">{evening ? '20:15' : '09:41'}</div>
             <h3>{evening ? 'Good evening' : 'Good morning'}</h3>
             <button className="sim-card" onClick={() => setScreen('Now Brief')}>
               <Icon name="sparkle"/><span><b>Now Brief</b><small>{brief.weather} · {brief.event}</small></span>

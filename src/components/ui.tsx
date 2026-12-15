@@ -25,7 +25,7 @@ export function Icon({name, size = 22}: {name: keyof typeof glyphs; size?: numbe
 }
 
 export function Mark() {
-  return <span className="wordmark"><span className="mark-icon"><Icon name="sparkle" size={19}/></span><span>GALAXY <strong>S27</strong></span></span>;
+  return <span className="wordmark">Samsung</span>;
 }
 
 export function Action({to, children, primary = false, ...props}: {to: string; children?: ReactNode; primary?: boolean} & Omit<ComponentProps<typeof Link>, 'href'>) {

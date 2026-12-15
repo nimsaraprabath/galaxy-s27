@@ -46,7 +46,7 @@ export default function Home() {
     <section className="shell home-section feature-section" aria-labelledby="experience-title"><div className="section-heading"><div><p className="eyebrow">THE GALAXY EXPERIENCE</p><h2 id="experience-title">Inside the S27.</h2></div></div><div className="feature-grid">
       <Link className="feature-card" href="/camera/"><Art name="camera" alt="Violet titanium camera rings in close detail"/><div><span>CAMERA</span><h3>Follow the light.</h3></div></Link>
       <Link className="feature-card" href="/galaxy-ai/"><Art name="ai" alt="Luminous violet glass ribbons"/><div><span>GALAXY AI</span><h3>Help, right when you need it.</h3></div></Link>
-      <Link className="feature-card" href="/one-ui/"><Art name="design" alt="A violet phone profile and S Pen"/><div><span>ONE UI 9.6</span><h3>A calmer Galaxy.</h3></div></Link>
+      <Link className="feature-card one-ui-feature" href="/one-ui/"><Art name="hero-mobile" alt="Galaxy concept phone with its display lit"/><div><span>ONE UI 9.6</span><h3>A calmer Galaxy.</h3></div></Link>
     </div></section>
     <section className="shell home-section"><div className="studio-banner"><div><p className="eyebrow">DESIGN STUDIO</p><h2>Make it yours.</h2><p>Choose a model, finish and storage for your concept Galaxy.</p></div><Action to="studio" primary>Open Design Studio</Action></div></section>
   </>;

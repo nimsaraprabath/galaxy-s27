@@ -26,9 +26,9 @@ export function Navigation() {
     <a className="skip-link" href="#content">Skip to content</a>
     <header className="topbar">
       <div className="shell topbar-inner">
-        <Link href="/" aria-label="Galaxy S27 home"><Mark/></Link>
+        <Link href="/" aria-label="Samsung concept home"><Mark/></Link>
         <nav className="desktop-nav" aria-label="Main navigation">{links.map(([slug,label]) => <Link key={slug} href={path(slug)} aria-current={current === path(slug) ? 'page' : undefined}>{label}</Link>)}</nav>
-        <div className="top-actions"><button className="icon-button search-button" aria-label="Search pages" onClick={() => openMenu(true)}><Icon name="search" size={20}/></button><Action to="studio" primary>Design Studio</Action><button className="icon-button mobile-menu" aria-label="Open navigation" onClick={() => openMenu()}><Icon name="menu"/></button></div>
+        <div className="top-actions"><button className="icon-button search-button" aria-label="Search pages" onClick={() => openMenu(true)}><Icon name="search" size={20}/></button><Link href="/account/" className="account-link">Account</Link><Action to="studio" primary>Design Studio</Action><button className="icon-button mobile-menu" aria-label="Open navigation" onClick={() => openMenu()}><Icon name="menu"/></button></div>
       </div>
     </header>
     <dialog className="nav-dialog" ref={dialog} aria-labelledby="nav-title" onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
