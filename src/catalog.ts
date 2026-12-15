@@ -90,7 +90,7 @@ export const stories: Record<string, Story> = {
 };
 
 export const labels: Record<string, string> = {
-  home:'Home',series:'S27 Series',compare:'Compare',finishes:'Finishes',camera:'Camera',nightography:'Nightography','space-zoom':'Space Zoom',video:'Pro Video',gallery:'Gallery','live-translate':'Live Translate','photo-assist':'Photo Assist','one-ui':'One UI 9.6','one-ui-lab':'One UI Lab',launch:'Launch Experience',studio:'Design Studio',faq:'FAQ',directory:'Explore All',security:'Privacy & Security',ecosystem:'Ecosystem',...Object.fromEntries(models.map(model=>[model.slug, model.name])),
+  home:'Home',series:'S27 Series',compare:'Compare',finishes:'Finishes',camera:'Camera',nightography:'Nightography','space-zoom':'Space Zoom',video:'Pro Video',gallery:'Gallery','live-translate':'Live Translate','photo-assist':'Photo Assist','one-ui':'One UI Web OS','one-ui-lab':'One UI Lab',launch:'Launch Experience',studio:'Design Studio',faq:'FAQ',directory:'Explore All',security:'Privacy & Security',ecosystem:'Ecosystem',...Object.fromEntries(models.map(model=>[model.slug, model.name])),
 };
 
 export const pageName = (slug: string) => labels[slug] ?? stories[slug]?.[0].split(' · ').at(-1) ?? slug;

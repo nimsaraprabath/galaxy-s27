@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { finishes, heritage, models, pageName, path, sections, stories, vision } from '../catalog';
 import { Action, Art, Icon, Intro, Related } from './ui';
-import { AIDemo, Compare, Gallery, Launch, PhoneLab, Studio, ZoomDemo } from './experiences';
+import { AIDemo, Compare, Gallery, Launch, Studio, ZoomDemo } from './experiences';
 import { VisionPage, VisionSpotlight } from './vision';
 import { UltraDetails } from './ultra-details';
 import { OneUIReference } from './one-ui-reference';
@@ -43,14 +43,6 @@ function SeriesPage() {
 }
 
 function FeatureVisual({art}: {art: string}) {
-  if (art === 'ui') return <div className="feature-visual ui-visual" aria-hidden="true">
-    <div className="mini-phone">
-      <span>Tuesday, Dec 15</span>
-      <b className="mini-clock">09:41</b>
-      <div className="mini-card"><Icon name="sun" size={18}/> 24° · Clear</div>
-      <div className="mini-card"><Icon name="calendar" size={18}/> 10:00 · Design review</div>
-    </div>
-  </div>;
   if (art === 'display') return <div className="feature-visual display-visual"><Art name="ultra-titanium-mobile" alt="The S27 Ultra concept display with a blue-gray wallpaper" eager/></div>;
   if (art === 'chip' || art === 'battery') return <div className={`feature-visual ${art}-visual`} aria-hidden="true"><div className="engineering"><Icon name={art} size={44}/><strong>{art === 'chip' ? 'X1 Pro' : '5,500'}</strong><span>{art === 'chip' ? 'FOR GALAXY' : 'mAh · ULTRA'}</span></div></div>;
   return <div className="feature-visual"><Art name={art === 'camera' ? 'ultra-optics' : art} alt={artDescriptions[art]} eager/></div>;
@@ -60,11 +52,30 @@ function StoryPage({slug}: {slug: string}) {
   const [label,title,description,art,details,related] = stories[slug];
   const demo = ['now-brief','writing-assist','live-translate','photo-assist'].includes(slug);
   return <>
-    <section className="shell story-hero"><div className="story-copy"><p className="eyebrow">{label}</p><h1>{title}</h1><p className="lede">{description}</p>{(slug === 'one-ui' || slug === 'galaxy-ai') && <div className="action-row"><Action to={slug === 'one-ui' ? 'one-ui-lab' : 'writing-assist'} primary>{slug === 'one-ui' ? 'Try One UI Lab' : 'Try Writing Assist'}</Action></div>}</div><FeatureVisual art={art}/></section>
+    <section className="shell story-hero"><div className="story-copy"><p className="eyebrow">{label}</p><h1>{title}</h1><p className="lede">{description}</p>{slug === 'galaxy-ai' && <div className="action-row"><Action to="writing-assist" primary>Try Writing Assist</Action></div>}</div><FeatureVisual art={art}/></section>
     {demo && <section className="shell demo-section"><AIDemo kind={slug}/></section>}
     {slug === 'space-zoom' && <section className="shell demo-section"><ZoomDemo/></section>}
     <section className="shell story-details" aria-label={`${label} features`}>{details.map(([heading,copy]) => <article key={heading}><h2>{heading}</h2><p>{copy}</p></article>)}</section>
     <Related pages={related}/>
+  </>;
+}
+
+function OneUIPage({lab = false}: {lab?: boolean}) {
+  const [, , description, , details] = stories['one-ui'];
+  return <>
+    <Intro label={lab ? 'ONE UI LAB' : 'GALAXY SOFTWARE'} title="One UI Web OS.">
+      Explore the lock screen, apps and Quick Panel in the live simulator below.
+    </Intro>
+    <OneUIReference/>
+    {!lab && <section className="shell section-pad" aria-labelledby="one-ui-concept-title">
+      <div className="section-heading">
+        <div><h2 id="one-ui-concept-title">One UI 9.6 concept</h2><p className="lede">{description}</p></div>
+      </div>
+      <div className="story-details">
+        {details.map(([heading, copy]) => <article key={heading}><h3>{heading}</h3><p>{copy}</p></article>)}
+      </div>
+    </section>}
+    <Related pages={lab ? ['one-ui','now-brief','galaxy-heritage'] : ['now-brief','security','galaxy-heritage']}/>
   </>;
 }
 
@@ -87,6 +98,7 @@ function FAQ() {
 export function ContentPage({slug}: {slug: string}) {
   if (slug === vision.slug) return <VisionPage/>;
   if (slug === heritage.slug) return <HeritagePage/>;
+  if (slug === 'one-ui' || slug === 'one-ui-lab') return <OneUIPage lab={slug === 'one-ui-lab'}/>;
   const model = models.find(item => item.slug === slug);
   if (model) return <ModelPage model={model}/>;
   if (stories[slug]) return <StoryPage slug={slug}/>;
@@ -96,12 +108,6 @@ export function ContentPage({slug}: {slug: string}) {
     case 'compare': return <><Intro label="SIDE BY SIDE" title="Compare the S27 Series.">Choose two devices to compare their proposed hardware, camera systems and storage.</Intro><Compare/><Related pages={['series','studio','finishes']}/></>;
     case 'finishes': return <><Intro label="MATERIALS & FINISHES" title="Four shades of Galaxy.">A palette that runs from soft titanium violet to deep graphite.</Intro><div className="shell finish-grid">{finishes.map(finish => <figure key={finish.name}><div className="finish-panel" style={{background:`linear-gradient(147deg,${finish.hue},${finish.color} 46%,${finish.background})`}}/><figcaption><h2>{finish.name}</h2><p>{models.find(model => model.finish === finish.name)?.name} signature finish</p></figcaption></figure>)}</div><Related pages={['studio','design','series']}/></>;
     case 'gallery': return <><Intro label="CONCEPT IMAGERY" title="The S27 gallery.">Explore the device renders and an illustrative Nightography scene at full size.</Intro><Gallery/><Related pages={['camera','nightography','photo-assist']}/></>;
-    case 'one-ui-lab': return <>
-      <Intro label="INTERACTIVE SOFTWARE CONCEPT" title="Explore One UI.">Try the One UI Web OS reference, then use the controls in our One UI 9.6 concept preview.</Intro>
-      <OneUIReference/>
-      <PhoneLab/>
-      <Related pages={['one-ui','now-brief','security']}/>
-    </>;
     case 'launch': return <><Intro label="GALAXY LAUNCH" title="The launch experience.">Step through the S27 Series reveal, meet Galaxy Heritage, and explore the camera and software concepts.</Intro><Launch/><Related pages={['series','one-ui','studio']}/></>;
     case 'studio': return <><Intro label="GALAXY DESIGN STUDIO" title="Build your S27.">Choose a model, finish and storage, then save or download your concept configuration.</Intro><Studio/><Related pages={['compare','finishes','series']}/></>;
     case 'faq': return <FAQ/>;

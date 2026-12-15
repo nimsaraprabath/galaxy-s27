@@ -13,6 +13,9 @@ export function generateStaticParams() {
 
 export async function generateMetadata({params}: Props): Promise<Metadata> {
   const {slug} = await params;
+  if (slug === 'one-ui' || slug === 'one-ui-lab') {
+    return {title:pageName(slug), description:'Try the live One UI Web OS simulator and explore the lock screen, apps and Quick Panel.'};
+  }
   if (slug === heritage.slug) {
     return {title:heritage.name, description:'Meet the independent Samsung Galaxy Heritage foldable concept and try its cover, inner Canvas and rear Glance displays.'};
   }

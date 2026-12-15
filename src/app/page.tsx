@@ -28,11 +28,11 @@ const features = [
     title:'Help when you need it.',
   },
   {
-    route:'/one-ui/',
+    route:'/one-ui/#simulator',
     image:'ultra-titanium-mobile',
     alt:'Galaxy S27 Ultra concept with a blue-gray display and S Pen',
-    name:'One UI 9.6',
-    title:'A calmer interface.',
+    name:'One UI Web OS',
+    title:'Try the live simulator.',
   },
 ];
 
