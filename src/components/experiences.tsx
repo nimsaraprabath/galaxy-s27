@@ -108,12 +108,12 @@ export function Studio() {
 }
 
 const gallery = [
-  {image:'hero-ultra-v2',title:'Titanium Violet',alt:'Front and back views of the violet titanium Ultra concept'},
+  {image:'ultra-titanium',title:'Titanium Violet',alt:'Front and back of the Galaxy S27 Ultra with an S Pen resting on slate'},
   {image:'lineup',title:'The original S27 lineup',alt:'S27, S27+, Edge and Ultra upright in a row'},
   {image:'vision-front-back',title:'Galaxy S27 Vision',alt:'Front and back views of the bronze Vision concept and its textured Capture Key'},
   {image:'vision-optics',title:'Vision optics',alt:'Three multicoated camera lenses set into bronze titanium'},
   {image:'vision-blue-hour',title:'Blue-hour study',alt:'Generated blue-hour scene with warm shop windows and a streetlamp reflected in wet stone'},
-  {image:'camera',title:'The optical stack',alt:'Close view of three round camera lenses in brushed violet titanium'},
+  {image:'ultra-optics',title:'The optical stack',alt:'Close view of the Ultra’s separate camera rings in violet titanium'},
   {image:'night',title:'Aurora study',alt:'Violet aurora reflecting over an alpine lake'},
   {image:'design',title:'A thinner profile',alt:'Thin violet smartphone side profile and a dark stylus'},
   {image:'ai',title:'Galaxy AI',alt:'Twisting glass bands lit in bright violet against a black background'},
@@ -131,7 +131,7 @@ export function Gallery() {
 }
 
 const chapters = [
-  ['Galaxy S27 Ultra','hero-ultra-v2','Violet titanium, 200 MP imaging and an integrated S Pen.','galaxy-s27-ultra'],
+  ['Galaxy S27 Ultra','ultra-titanium','Violet titanium, 200 MP imaging and an integrated S Pen.','galaxy-s27-ultra'],
   ['Galaxy S27 Edge','lineup','A full-size display in a 5.8 mm concept frame.','galaxy-s27-edge'],
   [vision.name,'vision-front-back','A textured Capture Key brings two-stage focus and capture to the S27 family.',vision.slug],
   ['A camera after dark','night','A Nightography study in light, depth and color.','nightography'],

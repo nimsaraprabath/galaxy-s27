@@ -1,0 +1,93 @@
+.flagship-hero{
+  overflow:hidden;
+  background:radial-gradient(ellipse at 80% 40%,var(--panel-strong),var(--bg) 72%);
+}
+.flagship-layout{
+  display:grid;
+  grid-template-columns:minmax(0,.76fr) minmax(0,1.24fr);
+  align-items:center;
+  gap:clamp(24px,4vw,64px);
+  padding-block:clamp(40px,6vw,86px) clamp(35px,5vw,70px);
+}
+.flagship-copy h1{
+  margin-top:16px;
+  max-width:12ch;
+  font-size:clamp(3.25rem,6.45vw,6.8rem);
+  letter-spacing:-.068em;
+  line-height:.94;
+  text-wrap:initial;
+}
+.flagship-copy h1 span{display:block;color:var(--accent)}
+.flagship-lede{max-width:33ch;margin:21px 0 25px;font-size:clamp(1rem,1.4vw,1.15rem)}
+.flagship-figure picture{display:block;overflow:hidden;border:1px solid var(--line-strong);border-radius:var(--radius)}
+.flagship-figure img{width:100%;height:auto;aspect-ratio:1.5;object-fit:cover}
+.flagship-figure figcaption{margin-top:8px;color:var(--muted);font-size:.84rem;text-align:right}
+.flagship-specs{border-block:1px solid var(--line);background:var(--panel)}
+.flagship-specs dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.flagship-specs dl>div{display:flex;flex-direction:column;padding:20px 22px;border-inline-start:1px solid var(--line)}
+.flagship-specs dl>div:first-child{border-inline-start:0;padding-inline-start:0}
+.flagship-specs dt{color:var(--muted);font-size:.88rem}
+.flagship-specs dd{order:-1;color:var(--ink);font-weight:700;font-size:clamp(1.3rem,2.8vw,2.35rem);letter-spacing:-.055em;line-height:1.2}
+.home-features{grid-template-columns:1.25fr 1fr 1fr}
+.home-features .feature-card{min-height:clamp(240px,26vw,380px)}
+.home-features .feature-card img{object-position:center 40%}
+.home-features .feature-card h3{font-size:clamp(1.5rem,2.5vw,2.25rem)}
+.ultra-hero .product-art{aspect-ratio:1.5;min-height:0}
+.ultra-hero .product-art img{mix-blend-mode:normal}
+.ultra-details{
+  display:grid;
+  grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);
+  align-items:center;
+  gap:clamp(22px,4vw,64px);
+  margin-top:clamp(42px,6vw,80px);
+}
+.ultra-detail-media{
+  overflow:hidden;
+  aspect-ratio:1.54;
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  background:var(--panel);
+}
+.ultra-detail-media img{width:100%;height:100%;object-fit:cover}
+.ultra-detail-copy .options{margin-block:16px 12px}
+.ultra-detail-copy p{max-width:42ch;min-height:4.8em}
+
+@media(prefers-reduced-motion:no-preference){
+  .flagship-copy>*{animation:intro .55s cubic-bezier(.2,.65,.22,1) both}
+  .flagship-copy h1{animation-delay:.07s}
+  .flagship-lede{animation-delay:.13s}
+  .flagship-copy .action-row{animation-delay:.19s}
+  .flagship-figure img{animation:product-arrival .9s cubic-bezier(.2,.65,.22,1) both}
+  .ultra-detail-media img{animation:product-arrival .38s ease-out both}
+  .story-copy,.product-copy,.page-intro{animation:intro .46s cubic-bezier(.2,.65,.22,1) both}
+  dialog[open]{animation:intro .2s ease-out both}
+}
+@media(max-width:950px){
+  .topbar-inner{grid-template-columns:1fr auto}
+  .desktop-nav,.top-actions .search-button{display:none}
+  .mobile-menu{display:inline-grid}
+  .flagship-layout{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:25px}
+}
+@media(max-width:700px){
+  .wordmark{font-size:1rem}
+  .top-actions .icon-button{width:40px;height:40px}
+  .top-actions .account-link{display:none}
+  .flagship-layout,.ultra-details{grid-template-columns:minmax(0,1fr)}
+  .flagship-layout{gap:21px;padding-block:27px 18px}
+  .flagship-copy h1{font-size:clamp(3rem,11vw,4.8rem);margin-top:10px;max-width:none}
+  .flagship-copy h1 span{display:inline}
+  .flagship-lede{margin:13px 0 16px}
+  .flagship-figure img{aspect-ratio:1.16}
+  .flagship-figure figcaption{margin-top:6px}
+  .flagship-specs dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .flagship-specs dl>div{padding:11px 12px}
+  .flagship-specs dl>div:nth-child(3){border-inline-start:0;padding-inline-start:0}
+  .flagship-specs dl>div:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .home-features{grid-template-columns:minmax(0,1fr)}
+  .home-features .feature-card{min-height:220px}
+  .ultra-detail-copy p{min-height:0}
+}
+@media(max-width:365px){
+  .topbar .header-studio{display:none}
+  .flagship-copy h1{max-width:10ch}
+}

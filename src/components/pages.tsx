@@ -3,6 +3,8 @@ import { finishes, models, pageName, path, sections, stories, vision } from '../
 import { Action, Art, Icon, Intro, Related } from './ui';
 import { AIDemo, Compare, Gallery, Launch, PhoneLab, Studio, ZoomDemo } from './experiences';
 import { VisionPage, VisionSpotlight } from './vision';
+import { UltraDetails } from './ultra-details';
+import { OneUIReference } from './one-ui-reference';
 
 type Model = typeof models[number];
 
@@ -14,10 +16,8 @@ const modelNotes: Record<string, string> = {
 };
 
 const artDescriptions: Record<string, string> = {
-  camera:'A close-up of violet titanium camera rings and optical glass', ai:'Violet glass ribbons and pinpoints of light', night:'An illustrative violet aurora above an alpine lake', design:'A violet titanium Galaxy concept phone and S Pen in profile',
+  camera:'A close-up of the S27 Ultra concept’s optical glass and violet titanium camera rings', ai:'Violet glass ribbons and pinpoints of light', night:'An illustrative violet aurora above an alpine lake', design:'A violet titanium Galaxy concept phone and S Pen in profile',
 };
-
-const oneUIReference = 'https://oneui-one.vercel.app/';
 
 export function ModelCards() {
   return <div className="model-grid">{models.map(model => <Link className="model-card" key={model.slug} href={path(model.slug)}><div className="model-art"><Art name={model.slug} alt={`${model.name} in ${model.finish}`}/></div><div className="model-copy"><h3>{model.name}</h3><p>{model.line}</p></div></Link>)}</div>;
@@ -29,8 +29,9 @@ function ModelPage({model}: {model: Model}) {
   return <>
     <section className={`product-hero ${ultra ? 'ultra-hero' : ''}`}><div className="shell product-layout">
       <div className="product-copy"><p className="eyebrow">{edge ? 'NEW MODEL CONCEPT' : 'GALAXY S27 SERIES'}</p><h1>{model.name}</h1><p className="product-tagline">{model.line}</p><p className="lede">{modelNotes[model.slug]}</p><div className="action-row"><Action to={`/studio/?model=${model.slug}`} primary>Configure concept</Action><Action to="compare">Compare models</Action></div></div>
-      <div className="product-art"><Art name={ultra ? 'hero-ultra-mobile-v2' : model.slug} alt={`${model.name} concept render in ${model.finish}`} eager/><span>{model.finish}</span></div>
+      <div className="product-art"><Art name={ultra ? 'ultra-titanium' : model.slug} alt={`${model.name} concept render in ${model.finish}`} eager/><span>{model.finish}</span></div>
     </div></section>
+    {ultra && <UltraDetails/>}
     <section className="shell section-pad"><h2>Concept specifications</h2><dl className="spec-grid">{[['Display',model.display],['Main camera',model.camera],['Telephoto',model.zoom],['Battery',model.battery],['Thickness',model.depth],['Weight',model.weight],['Chip',model.chip],['Storage',model.storage.join(' / ')],['S Pen',model.pen === '—' ? 'No built-in pen' : model.pen]].map(([key,value]) => <div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl></section>
     <Related pages={edge ? ['design','battery','one-ui'] : ['camera','one-ui','finishes']}/>
   </>;
@@ -49,9 +50,9 @@ function FeatureVisual({art}: {art: string}) {
       <div className="mini-card"><Icon name="calendar" size={18}/> 10:00 · Design review</div>
     </div>
   </div>;
-  if (art === 'display') return <div className="feature-visual display-visual"><Art name="hero-ultra-mobile-v2" alt="The S27 Ultra concept display with a violet light wallpaper" eager/></div>;
+  if (art === 'display') return <div className="feature-visual display-visual"><Art name="ultra-titanium-mobile" alt="The S27 Ultra concept display with a blue-gray wallpaper" eager/></div>;
   if (art === 'chip' || art === 'battery') return <div className={`feature-visual ${art}-visual`} aria-hidden="true"><div className="engineering"><Icon name={art} size={44}/><strong>{art === 'chip' ? 'X1 Pro' : '5,500'}</strong><span>{art === 'chip' ? 'FOR GALAXY' : 'mAh · ULTRA'}</span></div></div>;
-  return <div className="feature-visual"><Art name={art} alt={artDescriptions[art]} eager/></div>;
+  return <div className="feature-visual"><Art name={art === 'camera' ? 'ultra-optics' : art} alt={artDescriptions[art]} eager/></div>;
 }
 
 function StoryPage({slug}: {slug: string}) {
@@ -95,14 +96,7 @@ export function ContentPage({slug}: {slug: string}) {
     case 'gallery': return <><Intro label="CONCEPT IMAGERY" title="The S27 gallery.">Explore the device renders and an illustrative Nightography scene at full size.</Intro><Gallery/><Related pages={['camera','nightography','photo-assist']}/></>;
     case 'one-ui-lab': return <>
       <Intro label="INTERACTIVE SOFTWARE CONCEPT" title="Explore One UI.">Try the One UI Web OS reference, then use the controls in our One UI 9.6 concept preview.</Intro>
-      <section className="shell reference-lab" aria-labelledby="reference-title">
-        <div className="reference-heading">
-          <h2 id="reference-title">One UI Web OS</h2>
-          <a className="button secondary" href={oneUIReference} target="_blank" rel="noreferrer">Open simulator in a new tab</a>
-        </div>
-        <iframe src={oneUIReference} title="One UI Web OS reference simulator" loading="lazy"
-          sandbox="allow-scripts allow-same-origin" referrerPolicy="no-referrer"/>
-      </section>
+      <OneUIReference/>
       <PhoneLab/>
       <Related pages={['one-ui','now-brief','security']}/>
     </>;

@@ -2,54 +2,93 @@ import Link from 'next/link';
 import { Action, Art, Icon } from '../components/ui';
 import { ModelCards } from '../components/pages';
 import { VisionSpotlight } from '../components/vision';
-import { models } from '../catalog';
 
-const highlights = [
-  ['camera','200 MP','Ultra main camera'],['sparkle','Galaxy AI','Context-aware tools'],['phone','One UI 9.6','Interactive software concept'],['chip','Galaxy X1 Pro','Ultra performance platform'],
+const ultraSpecs = [
+  ['200 MP', 'Main camera'],
+  ['5×', 'Optical telephoto'],
+  ['6.9″', 'QHD+ display'],
+  ['S Pen', 'Built-in'],
 ] as const;
 
-const edge = models[2];
+const features = [
+  {
+    route:'/camera/',
+    image:'ultra-optics',
+    alt:'Close detail of four optical rings on the Titanium Violet S27 Ultra concept',
+    name:'Camera',
+    title:'A closer look.',
+  },
+  {
+    route:'/galaxy-ai/',
+    image:'ai',
+    alt:'Folded glass ribbons illuminated against a dark background',
+    name:'Galaxy AI',
+    title:'Help when you need it.',
+  },
+  {
+    route:'/one-ui/',
+    image:'ultra-titanium-mobile',
+    alt:'Galaxy S27 Ultra concept with a blue-gray display and S Pen',
+    name:'One UI 9.6',
+    title:'A calmer interface.',
+  },
+];
 
 export default function Home() {
   return <>
-    <section className="hero" aria-labelledby="hero-title">
-      <picture className="hero-image"><source media="(max-width: 700px)" srcSet="/assets/hero-ultra-mobile-v2.webp"/><img src="/assets/hero-ultra-v2.webp" alt="Two Galaxy S27 Ultra concept phones with violet titanium and a luminous purple display" fetchPriority="high" width="1536" height="1024"/></picture>
-      <div className="hero-scrim"/>
-      <div className="shell hero-content">
-        <p className="hero-kicker"><Icon name="sparkle" size={16}/> INDEPENDENT LAUNCH CONCEPT</p>
-        <h1 id="hero-title">Galaxy S27<br/><span>Series</span></h1>
-        <p className="hero-lede">A new orbit for Galaxy. Meet the next-generation flagship concept, powered by Galaxy AI and One UI 9.6.</p>
-        <div className="action-row"><Action to="series" primary>Explore the series</Action><Action to="launch"><Icon name="play" size={16}/> Launch experience</Action></div>
-      </div>
-      <div className="shell hero-caption"><span>TITANIUM VIOLET</span><span aria-hidden="true"/> GALAXY S27 ULTRA</div>
-    </section>
-    <section className="metrics" aria-label="Series highlights"><div className="shell metrics-grid">{highlights.map(([icon,value,label]) => <div className="metric" key={value}><Icon name={icon} size={24}/><div><strong>{value}</strong><small>{label}</small></div></div>)}</div></section>
-    <VisionSpotlight/>
-    <section className="shell home-section" aria-labelledby="lineup-title"><div className="section-heading motion-reveal"><div><p className="eyebrow">THE LINEUP</p><h2 id="lineup-title">Find your Galaxy.</h2></div><Action to="compare">Compare models</Action></div><ModelCards/></section>
-    <section className="shell home-section" aria-labelledby="edge-title">
-      <div className="edge-spotlight motion-reveal">
-        <div className="edge-spotlight-copy">
-          <p className="eyebrow">NEW MODEL CONCEPT · DUSK BLUE</p>
-          <h2 id="edge-title">{edge.name}</h2>
-          <p>The thinnest phone in the concept lineup pairs a full-size display with a 200 MP main camera.</p>
-          <dl className="edge-spotlight-specs">
-            <div><dt>Thickness</dt><dd>{edge.depth}</dd></div>
-            <div><dt>Weight</dt><dd>{edge.weight}</dd></div>
-            <div><dt>Display</dt><dd>{edge.display}</dd></div>
-          </dl>
+    <section className="flagship-hero" aria-labelledby="hero-title">
+      <div className="shell flagship-layout">
+        <div className="flagship-copy">
+          <p className="eyebrow">INDEPENDENT FLAGSHIP CONCEPT</p>
+          <h1 id="hero-title">Galaxy S27 <span>Ultra</span></h1>
+          <p className="flagship-lede">Titanium Violet. A 200 MP camera, built-in S Pen, and the next One UI concept.</p>
           <div className="action-row">
-            <Action to={edge.slug} primary>Explore Galaxy S27 Edge</Action>
-            <Action to={`/studio/?model=${edge.slug}`}>Choose a finish</Action>
+            <Action to="galaxy-s27-ultra" primary>Explore the Ultra</Action>
+            <Action to="launch"><Icon name="play" size={16}/> Launch experience</Action>
           </div>
         </div>
-        <Art name={edge.slug} alt="Galaxy S27 Edge concept in Dusk Blue"/>
+        <figure className="flagship-figure">
+          <picture>
+            <source media="(max-width: 700px)" srcSet="/assets/ultra-titanium-mobile.webp"/>
+            <img src="/assets/ultra-titanium.webp" alt="Titanium Violet Galaxy S27 Ultra concept shown front and back with its S Pen on slate"
+              width={1536} height={1024} fetchPriority="high"/>
+          </picture>
+          <figcaption>Titanium Violet</figcaption>
+        </figure>
       </div>
     </section>
-    <section className="shell home-section feature-section" aria-labelledby="experience-title"><div className="section-heading motion-reveal"><div><p className="eyebrow">THE GALAXY EXPERIENCE</p><h2 id="experience-title">Inside the S27.</h2></div></div><div className="feature-grid">
-      <Link className="feature-card" href="/camera/"><Art name="camera" alt="Violet titanium camera rings in close detail"/><div><span>CAMERA</span><h3>Follow the light.</h3></div></Link>
-      <Link className="feature-card" href="/galaxy-ai/"><Art name="ai" alt="Luminous violet glass ribbons"/><div><span>GALAXY AI</span><h3>Help, right when you need it.</h3></div></Link>
-      <Link className="feature-card one-ui-feature" href="/one-ui/"><Art name="hero-ultra-mobile-v2" alt="Galaxy concept phone with its display lit"/><div><span>ONE UI 9.6</span><h3>A calmer Galaxy.</h3></div></Link>
-    </div></section>
-    <section className="shell home-section"><div className="studio-banner"><div><p className="eyebrow">DESIGN STUDIO</p><h2>Make it yours.</h2><p>Choose a model, finish and storage for your concept Galaxy.</p></div><Action to="studio" primary>Open Design Studio</Action></div></section>
+
+    <section className="flagship-specs" aria-label="Galaxy S27 Ultra concept highlights">
+      <dl className="shell">
+        {ultraSpecs.map(([value, label]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+      </dl>
+    </section>
+
+    <section className="shell home-section" aria-labelledby="lineup-title">
+      <div className="section-heading motion-reveal">
+        <h2 id="lineup-title">The Galaxy S27 lineup</h2>
+        <Action to="compare">Compare models</Action>
+      </div>
+      <ModelCards/>
+    </section>
+
+    <VisionSpotlight/>
+
+    <section className="shell home-section" aria-labelledby="experience-title">
+      <div className="section-heading motion-reveal"><h2 id="experience-title">Explore what’s inside</h2></div>
+      <div className="feature-grid home-features">
+        {features.map(feature => <Link className="feature-card" key={feature.route} href={feature.route}>
+          <Art name={feature.image} alt={feature.alt}/>
+          <div><span>{feature.name}</span><h3>{feature.title}</h3></div>
+        </Link>)}
+      </div>
+    </section>
+
+    <section className="shell home-section">
+      <div className="studio-banner motion-reveal">
+        <div><h2>Design Studio</h2><p>Pick a model, finish, and storage for your concept Galaxy.</p></div>
+        <Action to="studio" primary>Build your Galaxy</Action>
+      </div>
+    </section>
   </>;
 }

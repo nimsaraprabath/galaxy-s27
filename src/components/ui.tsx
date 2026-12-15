@@ -18,6 +18,7 @@ const glyphs = {
   sliders:'M4 6h16M4 12h16M4 18h16M8 4v4m7 2v4m-5 2v4',
   settings:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM10 3h4l.5 2.3 2 .9 2-.9 2 3.5-1.6 1.5v2.4l1.6 1.5-2 3.5-2-.9-2 .9L14 20h-4l-.5-2.3-2-.9-2 .9-2-3.5 1.6-1.5v-2.4L3.5 8.8l2-3.5 2 .9 2-.9L10 3Z',
   notes:'M5 3h14v18H5zM8 8h8m-8 4h8m-8 4h5',
+  appearance:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 0v18m1-16 5 5m-5-1 7 7m-7-3 5 5',
 } as const;
 
 export function Icon({name, size = 22}: {name: keyof typeof glyphs; size?: number}) {
@@ -25,7 +26,7 @@ export function Icon({name, size = 22}: {name: keyof typeof glyphs; size?: numbe
 }
 
 export function Mark() {
-  return <span className="wordmark">Samsung</span>;
+  return <span className="wordmark">SAMSUNG</span>;
 }
 
 export function Action({to, children, primary = false, ...props}: {to: string; children?: ReactNode; primary?: boolean} & Omit<ComponentProps<typeof Link>, 'href'>) {
