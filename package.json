@@ -6,7 +6,9 @@
   "scripts": {
     "build": "next build",
     "check": "tsc --noEmit",
-    "dev": "next dev"
+    "dev": "node scripts/serve-export.mjs",
+    "dev:source": "next dev",
+    "preview": "node scripts/serve-export.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

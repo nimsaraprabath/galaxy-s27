@@ -1,7 +1,8 @@
 import { vision } from '../catalog';
 import { Action, Art, Related } from './ui';
 import { VisionCapture } from './vision-capture';
-import { InteriorGuide, PageJump } from './interior-guide';
+import { InteriorGuide } from './interior-guide';
+import { ProductNavigation, ProductInsights } from './product-navigation';
 
 export function VisionSpotlight() {
   return <section className="shell home-section" aria-labelledby="vision-spotlight-title">
@@ -12,7 +13,7 @@ export function VisionSpotlight() {
         <p>A textured two-stage Capture Key puts focus and capture under one finger.</p>
         <Action to={vision.slug} primary>Meet Galaxy S27 Vision</Action>
       </div>
-      <Art name="vision-front-back" alt="Front and rear of the Titanium Bronze Galaxy S27 Vision concept"/>
+      <Art name={vision.image} alt="Front and rear of the Titanium Bronze Galaxy S27 Vision concept"/>
     </div>
   </section>;
 }
@@ -38,16 +39,15 @@ export function VisionPage() {
           </div>
         </div>
         <figure className="vision-hero-art">
-          <img src="/assets/vision-front-back.webp" alt="Front and rear of the Titanium Bronze concept, with three camera rings and a textured shutter button"
-            width={1060} height={1024} fetchPriority="high"/>
+          <Art name={vision.image} alt="Front and rear of the Titanium Bronze concept, with three camera rings and a textured shutter button" priority/>
           <figcaption>{vision.finish}</figcaption>
         </figure>
       </div>
     </header>
-    <PageJump items={[['camera-hardware','Camera hardware'],['capture-lab','Capture Key demo'],['field-guide','In everyday use'],['vision-specs','Specifications']]}/>
+    <ProductNavigation slug={vision.slug} items={[['camera-hardware','Camera hardware'],['capture-lab','Capture Key demo'],['product-insights','Engineering'],['field-guide','In everyday use'],['vision-specs','Specifications']]}/>
     <section className="shell vision-section vision-hardware interior-anchor" id="camera-hardware" aria-labelledby="hardware-title">
       <figure className="vision-optics motion-reveal">
-        <Art name="vision-optics" alt="Macro render of the Vision’s three optically coated lenses and bronze titanium rings"/>
+        <div className="vision-optics-crop"><Art name={vision.image} alt="Close view of the Vision’s three rear camera rings"/></div>
         <figcaption>Triple-camera system · Concept render</figcaption>
       </figure>
       <div className="vision-hardware-copy motion-reveal">
@@ -61,6 +61,7 @@ export function VisionPage() {
       </div>
     </section>
     <VisionCapture/>
+    <ProductInsights slug={vision.slug}/>
     <InteriorGuide slug={vision.slug} device/>
     <section className="shell vision-section interior-anchor" id="vision-specs" aria-labelledby="vision-specs-title">
       <div className="vision-section-heading">

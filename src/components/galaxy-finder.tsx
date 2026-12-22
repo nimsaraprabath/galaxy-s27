@@ -97,7 +97,7 @@ export function GalaxyFinder() {
         </header>
         <ol>
           {results.map((model, index) => <li className="finder-result" key={model.slug}>
-            <div className="finder-art"><Art name={model.slug} alt={`${model.name} in ${model.finish}`}/></div>
+            <div className="finder-art"><Art name={model.image} alt={`${model.name} in ${model.finish}`}/></div>
             <div className="finder-result-copy">
               {index === 0 && <p className="eyebrow">BEST MATCH FOR YOUR PRIORITY</p>}
               <h3>{model.name}</h3>

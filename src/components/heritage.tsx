@@ -1,7 +1,8 @@
 import { heritage, heritageDisplays } from '../catalog';
 import { Action, Art, Related } from './ui';
 import { HeritageDemo } from './heritage-demo';
-import { InteriorGuide, PageJump } from './interior-guide';
+import { InteriorGuide } from './interior-guide';
+import { ProductNavigation, ProductInsights } from './product-navigation';
 
 const heritageAlt = 'Jade Titanium Galaxy Heritage concept opened to its inner display, alongside a rear view showing the Glance screen';
 
@@ -14,7 +15,7 @@ export function HeritageSpotlight() {
         <p>Start on the cover. Unfold to work across two apps. Check the rear display with the phone face down.</p>
         <Action to={heritage.slug} primary>Meet Galaxy Heritage</Action>
       </div>
-      <Art name="heritage-studio" alt={heritageAlt}/>
+      <Art name={heritage.image} alt={heritageAlt}/>
     </div>
     <dl className="heritage-display-strip">
       {heritageDisplays.map(display => <div key={display.name}><dt>{display.name} display</dt><dd>{display.size}</dd></div>)}
@@ -42,12 +43,12 @@ export function HeritagePage() {
           </div>
         </div>
         <figure>
-          <img src="/assets/heritage-studio.webp" alt={heritageAlt} width={1536} height={1024} fetchPriority="high"/>
+          <Art name={heritage.image} alt={heritageAlt} priority/>
           <figcaption>{heritage.finish}</figcaption>
         </figure>
       </div>
     </header>
-    <PageJump items={[['heritage-displays','The three displays'],['heritage-demo','Try the displays'],['field-guide','In everyday use'],['heritage-specs','Specifications']]}/>
+    <ProductNavigation slug={heritage.slug} items={[['heritage-displays','Three displays'],['heritage-demo','Display demo'],['product-insights','Engineering'],['field-guide','In everyday use'],['heritage-specs','Specifications']]}/>
     <section className="shell heritage-section interior-anchor" id="heritage-displays" aria-labelledby="heritage-displays-title">
       <div className="heritage-heading"><h2 id="heritage-displays-title">Three displays, three jobs.</h2></div>
       <div className="heritage-display-grid">
@@ -58,6 +59,7 @@ export function HeritagePage() {
       </div>
     </section>
     <HeritageDemo/>
+    <ProductInsights slug={heritage.slug}/>
     <InteriorGuide slug={heritage.slug} device/>
     <section className="shell heritage-section interior-anchor" id="heritage-specs" aria-labelledby="heritage-specs-title">
       <div className="section-heading">

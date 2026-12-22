@@ -1,5 +1,6 @@
 export const vision = {
   slug:'galaxy-s27-vision',
+  image:'vision-front-back',
   name:'Galaxy S27 Vision',
   line:'A flagship built around the shutter.',
   finish:'Titanium Bronze',
@@ -18,6 +19,7 @@ export const vision = {
 
 export const heritage = {
   slug:'galaxy-heritage',
+  image:'heritage-studio',
   name:'Galaxy Heritage',
   line:'A book-fold phone with a third display.',
   finish:'Jade Titanium',
@@ -40,11 +42,15 @@ export const heritageDisplays = [
   {name:'Glance', size:'2.4″', image:'heritage-rear', alt:'Close-up of the small rear Glance display beneath the camera lenses', copy:'Put the phone face down and see media controls or the next event on a small, separate rear screen.'},
 ] as const;
 
+// Use the same signature render in every model preview.
+export const edge = {slug:'galaxy-s27-edge', image:'galaxy-s27-edge', name:'Galaxy S27 Edge', line:'A flagship drawn thinner.', finish:'Dusk Blue', tone:'#8d9fbc', display:'6.7″ QHD+', camera:'200 MP main', zoom:'2× sensor crop', battery:'4,400 mAh', weight:'162 g', depth:'5.8 mm', storage:['256 GB','512 GB'], pen:'—', chip:'Galaxy X1', price:1099};
+export const ultra = {slug:'galaxy-s27-ultra', image:'ultra-titanium', name:'Galaxy S27 Ultra', line:'The full Galaxy experience.', finish:'Titanium Violet', tone:'#a58bd9', display:'6.9″ QHD+', camera:'200 MP main', zoom:'5× optical', battery:'5,500 mAh', weight:'216 g', depth:'8.0 mm', storage:['256 GB','512 GB','1 TB'], pen:'Built-in', chip:'Galaxy X1 Pro', price:1299};
+
 export const models = [
-  {slug:'galaxy-s27', name:'Galaxy S27', line:'Flagship power, pocket size.', finish:'Graphite', tone:'#626778', display:'6.3″ FHD+', camera:'50 MP main', zoom:'3× optical', battery:'4,300 mAh', weight:'168 g', depth:'7.1 mm', storage:['256 GB','512 GB'], pen:'—', chip:'Galaxy X1', price:849},
-  {slug:'galaxy-s27-plus', name:'Galaxy S27+', line:'More space for everything.', finish:'Glacier Silver', tone:'#a5adba', display:'6.7″ QHD+', camera:'50 MP main', zoom:'3× optical', battery:'5,000 mAh', weight:'192 g', depth:'7.4 mm', storage:['256 GB','512 GB'], pen:'—', chip:'Galaxy X1', price:999},
-  {slug:'galaxy-s27-edge', name:'Galaxy S27 Edge', line:'A flagship drawn thinner.', finish:'Dusk Blue', tone:'#8d9fbc', display:'6.7″ QHD+', camera:'200 MP main', zoom:'2× sensor crop', battery:'4,400 mAh', weight:'162 g', depth:'5.8 mm', storage:['256 GB','512 GB'], pen:'—', chip:'Galaxy X1', price:1099},
-  {slug:'galaxy-s27-ultra', name:'Galaxy S27 Ultra', line:'The full Galaxy experience.', finish:'Titanium Violet', tone:'#a58bd9', display:'6.9″ QHD+', camera:'200 MP main', zoom:'5× optical', battery:'5,500 mAh', weight:'216 g', depth:'8.0 mm', storage:['256 GB','512 GB','1 TB'], pen:'Built-in', chip:'Galaxy X1 Pro', price:1299},
+  {slug:'galaxy-s27', image:'galaxy-s27', name:'Galaxy S27', line:'Flagship power, pocket size.', finish:'Graphite', tone:'#626778', display:'6.3″ FHD+', camera:'50 MP main', zoom:'3× optical', battery:'4,300 mAh', weight:'168 g', depth:'7.1 mm', storage:['256 GB','512 GB'], pen:'—', chip:'Galaxy X1', price:849},
+  {slug:'galaxy-s27-plus', image:'galaxy-s27-plus', name:'Galaxy S27+', line:'More space for everything.', finish:'Glacier Silver', tone:'#a5adba', display:'6.7″ QHD+', camera:'50 MP main', zoom:'3× optical', battery:'5,000 mAh', weight:'192 g', depth:'7.4 mm', storage:['256 GB','512 GB'], pen:'—', chip:'Galaxy X1', price:999},
+  edge,
+  ultra,
   vision,
   heritage,
 ];
@@ -64,7 +70,7 @@ export const sections: [string, string[]][] = [
   ['Camera',['camera','nightography','space-zoom','video','gallery']],
   ['Galaxy AI',['galaxy-ai','now-brief','writing-assist','live-translate','photo-assist']],
   ['One UI',['one-ui','one-ui-lab','security','ecosystem']],
-  ['Launch',['launch','studio','faq','directory']],
+  ['Launch',['launch','studio','galaxy-advisor','my-galaxy','galaxy-labs','faq','directory']],
 ];
 
 // A feature's headline, introduction, art direction, key details and next pages.
@@ -91,6 +97,9 @@ export const stories: Record<string, Story> = {
 
 export const labels: Record<string, string> = {
   'find-your-galaxy':'Galaxy Finder',
+  'galaxy-labs':'Galaxy Labs',
+  'galaxy-advisor':'Galaxy Advisor',
+  'my-galaxy':'My Galaxy',
   home:'Home',series:'S27 Series',compare:'Compare',finishes:'Finishes',camera:'Camera',nightography:'Nightography','space-zoom':'Space Zoom',video:'Pro Video',gallery:'Gallery','live-translate':'Live Translate','photo-assist':'Photo Assist','one-ui':'One UI Web OS','one-ui-lab':'One UI Lab',launch:'Launch Experience',studio:'Design Studio',faq:'FAQ',directory:'Explore All',security:'Privacy & Security',ecosystem:'Ecosystem',...Object.fromEntries(models.map(model=>[model.slug, model.name])),
 };
 

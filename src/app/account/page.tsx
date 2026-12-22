@@ -2,7 +2,14 @@ import type { Metadata } from 'next';
 import { ConceptAccount } from '../../components/concept-account';
 import { Intro } from '../../components/ui';
 
-export const metadata: Metadata = {title:'Account'};
+export const metadata: Metadata = {
+  title:'Account',
+  description:'Access your independent Galaxy concept account.',
+  robots:{index:false,follow:false},
+  alternates:{canonical:null},
+  openGraph:{title:'Concept account',description:'Access your independent Galaxy concept account.'},
+  twitter:{card:'summary',title:'Concept account',description:'Access your independent Galaxy concept account.'},
+};
 
 export default function AccountPage() {
   return <>

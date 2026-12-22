@@ -1,3 +1,5 @@
+.firebase/
+.openai/
 node_modules/
 .next/
 out/

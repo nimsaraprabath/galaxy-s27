@@ -2,13 +2,14 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { comparisonPath, finishes, heritage, models, vision } from '../catalog';
+import { comparisonPath, edge, finishes, heritage, models, ultra, vision } from '../catalog';
 import { Action, Art, Icon } from './ui';
 
-const specs = [ ['Display','display'], ['Thickness','depth'], ['Weight','weight'], ['Main camera','camera'], ['Telephoto','zoom'], ['Chip','chip'], ['Battery','battery'], ['Storage','storage'], ['S Pen','pen'] ] as const;
+const specs = [ ['Starting price (USD)','price'], ['Display','display'], ['Thickness','depth'], ['Weight','weight'], ['Main camera','camera'], ['Telephoto','zoom'], ['Chip','chip'], ['Battery','battery'], ['Storage','storage'], ['S Pen','pen'] ] as const;
 type SpecKey = typeof specs[number][1];
 
 function specValue(model: typeof models[number], key: SpecKey) {
+  if (key === 'price') return money.format(model.price);
   return key === 'storage' ? model.storage.join(' / ') : model[key];
 }
 
@@ -36,6 +37,7 @@ export function Compare() {
   }, []);
   const selected = [models[first],models[second]];
   const shareUrl = origin + comparisonPath(selected[0].slug, selected[1].slug);
+  const priceDifference = Math.abs(selected[0].price - selected[1].price);
   const visibleSpecs = differencesOnly ? specs.filter(([,key]) => specValue(selected[0],key) !== specValue(selected[1],key)) : specs;
 
   async function copyComparison() {
@@ -57,6 +59,7 @@ export function Compare() {
         </button>)}
       </div>
       <div className="compare-view-options">
+        <button className="option" type="button" onClick={() => {setFirst(second);setSecond(first);}}>Swap devices</button>
         <label><input type="checkbox" checked={differencesOnly} onChange={event => setDifferencesOnly(event.target.checked)}/> Show differences only</label>
         <button className="option" type="button" onClick={() => {setShareOpen(!shareOpen);setShareStatus('');}}
           aria-expanded={shareOpen} aria-controls="comparison-share">Share this comparison</button>
@@ -69,8 +72,9 @@ export function Compare() {
         <p role="status">{shareStatus}</p>
       </div>
     </div>
+    <div className="compare-summary" aria-live="polite"><strong>{selected[0].name} vs {selected[1].name}</strong><p>{priceDifference ? money.format(priceDifference) + " difference in concept starting prices" : "Same concept starting price"}</p></div>
     <div className="comparison">
-    <div className="compare-pickers">{selected.map((model,index) => <div key={index}><label htmlFor={`compare-${index}`}>Device {index + 1}</label><select id={`compare-${index}`} value={index === 0 ? first : second} onChange={event => (index === 0 ? setFirst : setSecond)(Number(event.target.value))}>{models.map((item,itemIndex) => <option key={item.slug} value={itemIndex}>{item.name}</option>)}</select><Art name={model.slug} alt={`${model.name} concept render`}/><Action to={model.slug}>View details</Action></div>)}</div>
+    <div className="compare-pickers">{selected.map((model,index) => <div key={index}><label htmlFor={`compare-${index}`}>Device {index + 1}</label><select id={`compare-${index}`} value={index === 0 ? first : second} onChange={event => (index === 0 ? setFirst : setSecond)(Number(event.target.value))}>{models.map((item,itemIndex) => <option key={item.slug} value={itemIndex}>{item.name}</option>)}</select><Art name={model.image} alt={`${model.name} concept render`}/><div className="action-row"><Action to={model.slug}>View details</Action><Action to={`/studio/?model=${model.slug}`}>Configure</Action></div></div>)}</div>
     <table><caption className="sr-only">Proposed Galaxy specifications</caption><thead><tr><th scope="col">Feature</th>{selected.map((item,index) => <th key={index} scope="col">{item.name}</th>)}</tr></thead>
       <tbody>{visibleSpecs.map(([label,key]) => <tr key={key}><th scope="row">{label}</th>{selected.map((model,index) => <td key={index}>{specValue(model,key)}</td>)}</tr>)}</tbody>
     </table>
@@ -96,6 +100,9 @@ export function Studio() {
   const [storage,setStorage] = useState('256 GB');
   const [status,setStatus] = useState('');
   const [saved,setSaved] = useState<Build | null>(null);
+  const [shareOpen,setShareOpen] = useState(false);
+  const [shareOrigin,setShareOrigin] = useState('');
+  const [shareStatus,setShareStatus] = useState('');
 
   useEffect(() => {
     let existing: Build | null = null;
@@ -104,11 +111,15 @@ export function Studio() {
     const savedFinish = savedModel && finishesFor(savedModel).find(item => item.name === existing?.finish);
     const savedStorage = existing?.storage;
     if (existing && savedModel && savedFinish && savedStorage && savedModel.storage.includes(savedStorage)) setSaved(existing);
-    const requested = models.find(item => item.slug === new URLSearchParams(window.location.search).get('model'));
+    setShareOrigin(window.location.origin);
+    const params = new URLSearchParams(window.location.search);
+    const requested = models.find(item => item.slug === params.get('model'));
     if (requested) {
       setModel(requested);
-      setStorage(requested.storage[0]);
-      setFinish(finishes.find(item => item.name === requested.finish) ?? finishes[0]);
+      const requestedStorage = params.get('storage');
+      const requestedFinish = finishesFor(requested).find(item => item.name === params.get('finish'));
+      setStorage(requestedStorage && requested.storage.includes(requestedStorage) ? requestedStorage : requested.storage[0]);
+      setFinish(requestedFinish ?? finishesFor(requested).find(item => item.name === requested.finish) ?? finishesFor(requested)[0]);
     } else if (savedModel && savedFinish && savedStorage && savedModel.storage.includes(savedStorage)) {
       setModel(savedModel);
       setFinish(savedFinish);
@@ -116,8 +127,10 @@ export function Studio() {
     }
   },[]);
 
-  const price = model.price + (storage === model.storage[0] ? 0 : storage === '1 TB' ? 260 : 120);
+  const storageCost = storage === model.storage[0] ? 0 : storage === '1 TB' ? 260 : 120;
+  const price = model.price + storageCost;
   const selection: Build = {model:model.slug,finish:finish.name,storage};
+  const shareUrl = shareOrigin + '/studio/?' + new URLSearchParams(selection);
   const tone = finish.name === model.finish ? 'original' : finish.name.toLowerCase().split(' ').at(-1);
 
   function changeModel(item: typeof model) {
@@ -125,6 +138,13 @@ export function Studio() {
     if (!item.storage.includes(storage)) setStorage(item.storage[0]);
     setFinish(finishes.find(option => option.name === item.finish) ?? finishes[0]);
     setStatus('');
+  }
+
+  async function copyBuildLink() {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setShareStatus('Configuration link copied.');
+    } catch { setShareStatus('Select and copy the link from the field.'); }
   }
 
   function saveBuild() {
@@ -155,12 +175,14 @@ export function Studio() {
   }
 
   return <div className="shell studio-grid"><div className={`studio-preview tone-${tone}`} style={{'--finish-bg':finish.background} as CSSProperties}>
-    <Art name={model.slug} alt={`${model.name}, ${finish.name} finish preview`} eager/><div><h2>{model.name}</h2><p>{finish.name} · {storage}</p></div></div>
+    <Art name={model.image} alt={`${model.name}, ${finish.name} finish preview`} eager/><div><p className="eyebrow">Your Galaxy configuration</p><h2>{model.name}</h2><p>{finish.name} · {storage}</p><p className="studio-preview-price">{money.format(price)} USD</p></div></div>
     <section className="studio-controls" aria-label="Configuration options">
-      <fieldset><legend>Model</legend><div className="options">{models.map(item => <button className="option" aria-pressed={item.slug === model.slug} key={item.slug} onClick={() => changeModel(item)}>{item.name}</button>)}</div></fieldset>
+      <fieldset><legend>Choose your Galaxy</legend><div className="studio-model-options">{models.map(item => <button className="option" aria-pressed={item.slug === model.slug} key={item.slug} onClick={() => changeModel(item)}><Art name={item.image} alt=""/><span><strong>{item.name}</strong><small>From {money.format(item.price)}</small></span></button>)}</div></fieldset>
       <fieldset><legend>Finish <span>{finish.name}</span></legend><div className="swatches">{finishesFor(model).map(item => <button className="swatch" key={item.name} style={{'--swatch':item.color} as CSSProperties} aria-label={item.name} title={item.name} aria-pressed={item.name === finish.name} onClick={() => {setFinish(item);setStatus('');}}/>)}</div></fieldset>
-      <fieldset><legend>Storage</legend><div className="options">{model.storage.map(item => <button className="option" key={item} aria-pressed={item === storage} onClick={() => {setStorage(item);setStatus('');}}>{item}</button>)}</div></fieldset>
-      <div className="studio-cost"><div><small>Illustrative price · USD</small><strong>{money.format(price)}</strong></div><div className="action-row"><button className="button primary" onClick={saveBuild}>Save build</button><button className="button secondary" onClick={downloadBuild}>Download</button></div></div>
+      <fieldset><legend>Storage</legend><div className="studio-storage-options">{model.storage.map(item => <button className="option" key={item} aria-pressed={item === storage} onClick={() => {setStorage(item);setStatus('');}}><strong>{item}</strong><small>{item===model.storage[0]?'Included':'+'+money.format(item==='1 TB'?260:120)}</small></button>)}</div></fieldset>
+      <dl className="studio-price-breakdown"><div><dt>{model.name}</dt><dd>{money.format(model.price)}</dd></div><div><dt>{storage} storage</dt><dd>{storageCost?money.format(storageCost):'Included'}</dd></div><div><dt>Finish · {finish.name}</dt><dd>Included</dd></div></dl>
+      <div className="studio-cost"><div><small>Illustrative price · USD</small><strong>{money.format(price)}</strong></div><div className="action-row"><button className="button primary" onClick={saveBuild}>Save build</button><button className="button secondary" onClick={downloadBuild}>Download</button><button type="button" className="button secondary" aria-expanded={shareOpen} aria-controls="studio-share" onClick={()=>{setShareOpen(!shareOpen);setShareStatus('');}}>Share build</button></div></div>
+      <div className="studio-share" id="studio-share" hidden={!shareOpen}><label>Configuration link<input type="url" readOnly value={shareUrl} onFocus={event=>event.currentTarget.select()}/></label><button type="button" className="option" onClick={copyBuildLink}>Copy link</button><p role="status">{shareStatus}</p></div>
       {saved && <button className="text-button" onClick={clearBuild}>Clear saved build</button>}
       <p className="feedback" role="status">{status}</p>
     </section>
@@ -168,17 +190,10 @@ export function Studio() {
 }
 
 const gallery = [
-  {image:'ultra-titanium',title:'Titanium Violet',alt:'Front and back of the Galaxy S27 Ultra with an S Pen resting on slate'},
-  {image:'heritage-studio',title:'Galaxy Heritage',alt:'Galaxy Heritage open to the inner canvas and folded with the rear Glance display visible'},
-  {image:'galaxy-heritage',title:'Heritage cover display',alt:'Closed Galaxy Heritage showing the cover OLED in Jade Titanium'},
-  {image:'lineup',title:'The original S27 lineup',alt:'S27, S27+, Edge and Ultra upright in a row'},
-  {image:'vision-front-back',title:'Galaxy S27 Vision',alt:'Front and back views of the bronze Vision concept and its textured Capture Key'},
-  {image:'vision-optics',title:'Vision optics',alt:'Three multicoated camera lenses set into bronze titanium'},
-  {image:'vision-blue-hour',title:'Blue-hour study',alt:'Generated blue-hour scene with warm shop windows and a streetlamp reflected in wet stone'},
-  {image:'ultra-optics',title:'The optical stack',alt:'Close view of the Ultra’s separate camera rings in violet titanium'},
-  {image:'night',title:'Aurora study',alt:'Violet aurora reflecting over an alpine lake'},
-  {image:'design',title:'A thinner profile',alt:'Thin violet smartphone side profile and a dark stylus'},
-  {image:'ai',title:'Galaxy AI',alt:'Twisting glass bands lit in bright violet against a black background'},
+  ...models.map(model => ({image:model.image, title:model.name, alt:`${model.name} in ${model.finish}`, device:true})),
+  {image:'vision-blue-hour',title:'Blue-hour study',alt:'Generated blue-hour scene with warm shop windows and a streetlamp reflected in wet stone',device:false},
+  {image:'night',title:'Aurora study',alt:'Violet aurora reflecting over an alpine lake',device:false},
+  {image:'ai',title:'Galaxy AI',alt:'Twisting glass bands lit in bright violet against a black background',device:false},
 ];
 
 export function Gallery() {
@@ -187,51 +202,91 @@ export function Gallery() {
   const item = gallery[index];
   function change(offset: number) { setIndex(current => (current + gallery.length + offset) % gallery.length); }
 
-  return <div className="shell"><div className="gallery-grid">{gallery.map((entry,entryIndex) => <button className="gallery-tile" key={entry.image} onClick={() => {setIndex(entryIndex); dialog.current?.showModal();}}><Art name={entry.image} alt={entry.alt}/><span>{entry.title}</span></button>)}</div>
+  return <div className="shell"><div className="gallery-grid">{gallery.map((entry,entryIndex) => <button className={entry.device ? 'gallery-tile device-gallery-tile' : 'gallery-tile'} key={entry.image} onClick={() => {setIndex(entryIndex); dialog.current?.showModal();}}><Art name={entry.image} alt={entry.alt}/><span>{entry.title}</span></button>)}</div>
     <dialog className="gallery-dialog" aria-labelledby="gallery-title" ref={dialog} onClick={event => {if (event.target === event.currentTarget) dialog.current?.close();}} onKeyDown={event => {if(event.key === 'ArrowLeft') change(-1); if(event.key === 'ArrowRight') change(1);}}><div className="dialog-inner"><div className="dialog-top"><h2 id="gallery-title">{item.title}</h2><button className="icon-button" aria-label="Close image" onClick={() => dialog.current?.close()}><Icon name="close"/></button></div><Art name={item.image} alt={item.alt}/><div className="dialog-top gallery-controls"><button className="button secondary" onClick={() => change(-1)}>Previous</button><span aria-live="polite">{index + 1} / {gallery.length}</span><button className="button secondary" onClick={() => change(1)}>Next</button></div></div></dialog>
   </div>;
 }
 
 const chapters = [
-  ['Galaxy S27 Ultra','ultra-titanium','Violet titanium, 200 MP imaging and an integrated S Pen.','galaxy-s27-ultra'],
-  ['Galaxy S27 Edge','lineup','A full-size display in a 5.8 mm concept frame.','galaxy-s27-edge'],
-  [vision.name,'vision-front-back','A textured Capture Key brings two-stage focus and capture to the S27 family.',vision.slug],
-  [heritage.name,'heritage-studio','A book-fold concept with a cover display, inner canvas and separate rear Glance screen.',heritage.slug],
+  [ultra.name,ultra.image,'Violet titanium, 200 MP imaging and an integrated S Pen.','galaxy-s27-ultra'],
+  [edge.name,edge.image,'A full-size display in a 5.8 mm concept frame.','galaxy-s27-edge'],
+  [vision.name,vision.image,'A textured Capture Key brings two-stage focus and capture to the S27 family.',vision.slug],
+  [heritage.name,heritage.image,'A book-fold concept with a cover display, inner canvas and separate rear Glance screen.',heritage.slug],
   ['A camera after dark','night','A Nightography study in light, depth and color.','nightography'],
-  ['One UI Web OS','ultra-titanium-mobile','Try the live One UI simulator, including the lock screen, apps and Quick Panel.','/one-ui/#simulator'],
+  ['One UI Web OS',ultra.image,'Try the live One UI simulator, including the lock screen, apps and Quick Panel.','/one-ui/#simulator'],
 ] as const;
 
+const chapterDuration = 8;
+
 export function Launch() {
-  const [index, setIndex] = useState(0);
-  const [title, image, description, page] = chapters[index];
+  const [playback,setPlayback] = useState({index:0,elapsed:0,playing:false});
+  const [fullscreen,setFullscreen] = useState(false);
+  const [status,setStatus] = useState('');
+  const player = useRef<HTMLElement>(null);
+  const {index,elapsed,playing} = playback;
+  const [title,image,description,page] = chapters[index];
+  const deviceChapter = models.some(model => model.image === image);
+
+  useEffect(()=>{
+    if(!playing)return;
+    const timer=window.setInterval(()=>{
+      setPlayback(current=>{
+        if(current.elapsed<chapterDuration-1)return {...current,elapsed:current.elapsed+1};
+        if(current.index<chapters.length-1)return {index:current.index+1,elapsed:0,playing:true};
+        return {...current,elapsed:chapterDuration,playing:false};
+      });
+    },1000);
+    return ()=>window.clearInterval(timer);
+  },[playing]);
+
+  useEffect(()=>{
+    const syncFullscreen=()=>setFullscreen(document.fullscreenElement===player.current);
+    document.addEventListener('fullscreenchange',syncFullscreen);
+    return ()=>document.removeEventListener('fullscreenchange',syncFullscreen);
+  },[]);
+
+  function jump(next:number){
+    setPlayback(current=>({...current,index:Math.max(0,Math.min(chapters.length-1,next)),elapsed:0}));
+  }
+
+  function togglePlay(){
+    setPlayback(current=>current.playing?{...current,playing:false}:current.elapsed===chapterDuration?{index:0,elapsed:0,playing:true}:{...current,playing:true});
+  }
+
+  async function toggleFullscreen(){
+    try {
+      if(document.fullscreenElement===player.current)await document.exitFullscreen();
+      else if(player.current?.requestFullscreen)await player.current.requestFullscreen();
+      else setStatus('Fullscreen is unavailable in this browser.');
+    }catch{setStatus('Fullscreen is unavailable in this browser.');}
+  }
 
   return <section className="shell" aria-label="Launch chapters">
-    <p className="sr-only" role="status">Chapter {index + 1} of {chapters.length}. {title}</p>
-    <div className="launch-stage" key={title}>
-      <Art name={image} alt="" eager/>
-      <div className="launch-copy">
-        <h2>{title}</h2>
-        <p>{description}</p>
-        <Action to={page} primary>Explore chapter</Action>
+    <section className="keynote-player" ref={player} aria-label="Galaxy keynote player" tabIndex={0} onKeyDown={event=>{
+      if(event.key==='ArrowRight'){event.preventDefault();jump(index+1);}
+      if(event.key==='ArrowLeft'){event.preventDefault();jump(index-1);}
+      if(event.key===' '&&event.target===event.currentTarget){event.preventDefault();togglePlay();}
+    }}>
+      <p className="sr-only" role="status">Chapter {index+1} of {chapters.length}. {title}</p>
+      <div className={deviceChapter ? 'launch-stage launch-device-stage' : 'launch-stage'} key={title}>
+        <Art name={image} alt="" eager/>
+        <p className="keynote-chapter-label"><Icon name="play" size={15}/> Galaxy keynote · Chapter {index+1}</p>
+        <div className="launch-copy"><h2>{title}</h2><p>{description}</p><Action to={page} primary>Explore chapter</Action></div>
       </div>
-    </div>
-    <div className="launch-controls">
-      <span>Chapter {index + 1} of {chapters.length}</span>
-      <div className="action-row">
-        <button className="button secondary" disabled={index === 0} onClick={() => setIndex(index - 1)}>Previous</button>
-        <button className="button secondary" disabled={index === chapters.length - 1} onClick={() => setIndex(index + 1)}>Next chapter</button>
+      <div className="keynote-controls">
+        <div className="keynote-transport">
+          <button className="icon-button" type="button" title="Previous chapter" aria-label="Previous chapter" disabled={index===0} onClick={()=>jump(index-1)}><Icon name="previous" size={19}/></button>
+          <button className="icon-button" type="button" title={playing?'Pause keynote':'Play keynote'} aria-label={playing?'Pause keynote':'Play keynote'} onClick={togglePlay}><Icon name={playing?'pause':'play'} size={20}/></button>
+          <button className="icon-button" type="button" title="Next chapter" aria-label="Next chapter" disabled={index===chapters.length-1} onClick={()=>jump(index+1)}><Icon name="next" size={19}/></button>
+        </div>
+        <div className="keynote-progress"><label htmlFor="keynote-progress"><span>Chapter {index+1} of {chapters.length}</span><span>{playing?'Playing':elapsed===chapterDuration?'Complete':'Paused'} · {elapsed}s / {chapterDuration}s</span></label><progress id="keynote-progress" value={index*chapterDuration+elapsed} max={chapters.length*chapterDuration}/></div>
+        <button className="button secondary" type="button" onClick={toggleFullscreen}><Icon name="expand" size={17}/>{fullscreen?'Exit fullscreen':'Fullscreen'}</button>
       </div>
-    </div>
-    <ol className="launch-options" aria-label="Jump to a chapter">
-      {chapters.map(([name, thumbnail], itemIndex) => (
-        <li key={name}>
-          <button aria-pressed={index === itemIndex} onClick={() => setIndex(itemIndex)}>
-            <Art name={thumbnail} alt=""/>
-            <span>{name}</span>
-          </button>
-        </li>
-      ))}
+    </section>
+    <ol className="launch-options keynote-options" aria-label="Jump to a chapter">
+      {chapters.map(([name,thumbnail],itemIndex)=><li key={name}><button type="button" aria-pressed={index===itemIndex} onClick={()=>jump(itemIndex)}><Art name={thumbnail} alt="" className={models.some(model => model.image === thumbnail) ? 'device-chapter-thumb' : undefined}/><span>{name}</span></button></li>)}
     </ol>
+    <p className="keynote-status" role="status">{status}</p>
   </section>;
 }
 
